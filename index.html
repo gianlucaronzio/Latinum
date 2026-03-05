@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LATINUM — Quiz di Latino</title>
+  <meta name="description" content="Quiz interattivo di Latino per il III Liceo delle Scienze Umane: declinazioni, complementi, verbi, costrutti e molto altro." />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #1a0a2e; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+
+const SECTIONS = [
+  { id: "dec1", label: "I Declinazione", icon: "Ⅰ" },
+  { id: "dec2", label: "II Declinazione", icon: "Ⅱ" },
+  { id: "dec3", label: "III Declinazione", icon: "Ⅲ" },
+  { id: "dec4", label: "IV Declinazione", icon: "Ⅳ" },
+  { id: "dec5", label: "V Declinazione", icon: "Ⅴ" },
+  { id: "complementi", label: "Complementi", icon: "◈" },
+  {
+    id: "verbi",
+    label: "Verbi Attivi e Passivi",
+    icon: "✦",
+    sub: [
+      { id: "indicativo_att", label: "Indicativo — Forma Attiva" },
+      { id: "indicativo_pass", label: "Indicativo — Forma Passiva" },
+      { id: "congiuntivo_att", label: "Congiuntivo — Forma Attiva" },
+      { id: "congiuntivo_pass", label: "Congiuntivo — Forma Passiva" },
+      { id: "infinito_att", label: "Infinito — Forma Attiva" },
+      { id: "infinito_pass", label: "Infinito — Forma Passiva" },
+      { id: "participio_att", label: "Participio — Forma Attiva" },
+      { id: "participio_pass", label: "Participio — Forma Passiva" },
+      { id: "gerundio", label: "Modo Gerundio" },
+    ],
+  },
+  { id: "deponenti", label: "Verbi Deponenti", icon: "◇" },
+  {
+    id: "costrutti",
+    label: "Costrutti",
+    icon: "⬡",
+    sub: [
+      { id: "finale", label: "Proposizione Finale" },
+      { id: "infinitiva", label: "Proposizione Infinitiva" },
+      { id: "relativa", label: "Proposizione Relativa" },
+      { id: "cum", label: "Cum Narrativo" },
+      { id: "ablassoluto", label: "Ablativo Assoluto" },
+      { id: "perifrastica", label: "Perifrastica Attiva e Passiva" },
+    ],
+  },
+];
+
+const ALL_QUIZZES = {
+  dec1: [
+    { q: "Qual è il genitivo singolare della I declinazione?", options: ["–ae", "–i", "–is", "–ei"], answer: 0, exp: "La I declinazione ha il genitivo singolare in –ae (es. rosae)." },
+    { q: "A quale genere appartengono quasi tutti i sostantivi della I declinazione?", options: ["Femminile", "Maschile", "Neutro", "Misto"], answer: 0, exp: "La I declinazione è prevalentemente femminile (es. rosa, puella)." },
+    { q: "Qual è l'uscita del nominativo plurale della I declinazione?", options: ["–ae", "–i", "–a", "–es"], answer: 0, exp: "Il nominativo plurale della I declinazione esce in –ae (rosae)." },
+    { q: "Qual è l'uscita del dativo singolare della I declinazione?", options: ["–ae", "–am", "–a", "–arum"], answer: 0, exp: "Il dativo singolare della I declinazione esce in –ae." },
+    { q: "Come si chiama il caso che indica la separazione nella I declinazione?", options: ["Ablativo", "Dativo", "Genitivo", "Vocativo"], answer: 0, exp: "L'ablativo indica provenienza, separazione, mezzo, modo." },
+    { q: "Quale parola appartiene alla I declinazione?", options: ["puella", "dominus", "rex", "manus"], answer: 0, exp: "Puella, –ae è un tipico esempio di I declinazione." },
+    { q: "Qual è il genitivo plurale della I declinazione?", options: ["–arum", "–orum", "–um", "–ium"], answer: 0, exp: "Il genitivo plurale della I declinazione esce in –arum." },
+    { q: "Come si declina 'aqua' al dativo plurale?", options: ["aquis", "aquarum", "aquas", "aquae"], answer: 0, exp: "Il dativo e ablativo plurale della I declinazione escono in –is." },
+    { q: "Quale sostantivo maschile appartiene alla I declinazione?", options: ["nauta", "servus", "miles", "rex"], answer: 0, exp: "Nauta, –ae è un eccezione maschile della I declinazione." },
+    { q: "Qual è l'accusativo singolare di 'rosa'?", options: ["rosam", "rosae", "rosa", "rosas"], answer: 0, exp: "L'accusativo singolare della I declinazione esce in –am." },
+    { q: "Qual è il vocativo singolare di 'puella'?", options: ["puella", "puellae", "puellam", "puelle"], answer: 0, exp: "Il vocativo singolare della I declinazione è uguale al nominativo (puella)." },
+    { q: "Quale caso coincide con il nominativo nella I declinazione singolare?", options: ["Vocativo", "Dativo", "Accusativo", "Genitivo"], answer: 0, exp: "Il vocativo singolare è identico al nominativo nella I declinazione." },
+    { q: "Come si traduce 'puellarum'?", options: ["delle ragazze", "alla ragazza", "le ragazze", "dalla ragazza"], answer: 0, exp: "–arum è il genitivo plurale: 'delle ragazze'." },
+    { q: "Qual è il nominativo plurale di 'via'?", options: ["viae", "viis", "viarum", "vias"], answer: 0, exp: "Il nominativo plurale della I declinazione esce in –ae." },
+    { q: "Quale caso indica il complemento di termine nella I declinazione singolare?", options: ["Dativo (–ae)", "Genitivo (–ae)", "Ablativo (–a)", "Accusativo (–am)"], answer: 0, exp: "Il dativo indica il complemento di termine." },
+    { q: "Qual è l'ablativo singolare di 'silva'?", options: ["silva", "silvae", "silvam", "silvarum"], answer: 0, exp: "L'ablativo singolare della I declinazione esce in –a (lunga)." },
+    { q: "Quante declinazioni ha il latino?", options: ["5", "4", "6", "3"], answer: 0, exp: "Il latino ha 5 declinazioni." },
+    { q: "Come si declina 'terra' al dativo plurale?", options: ["terris", "terrarum", "terras", "terrae"], answer: 0, exp: "Dativo e ablativo plurale I declinazione: –is." },
+    { q: "Qual è il nominativo singolare della I declinazione?", options: ["–a", "–us", "–is", "–es"], answer: 0, exp: "Il nominativo singolare della I declinazione esce in –a." },
+    { q: "'Agricola' appartiene a quale declinazione?", options: ["I declinazione", "II declinazione", "III declinazione", "IV declinazione"], answer: 0, exp: "Agricola, –ae è maschile di I declinazione." },
+  ],
+  dec2: [
+    { q: "Qual è il nominativo singolare della II declinazione maschile?", options: ["–us", "–a", "–is", "–es"], answer: 0, exp: "La II declinazione maschile ha il nominativo in –us (dominus)." },
+    { q: "Qual è il genitivo singolare della II declinazione?", options: ["–i", "–ae", "–is", "–ei"], answer: 0, exp: "Il genitivo singolare della II declinazione esce in –i." },
+    { q: "Qual è l'uscita del nominativo plurale maschile della II declinazione?", options: ["–i", "–ae", "–a", "–es"], answer: 0, exp: "Il nominativo plurale maschile della II declinazione esce in –i." },
+    { q: "Come escono i neutri della II declinazione al nominativo singolare?", options: ["–um", "–us", "–a", "–is"], answer: 0, exp: "I neutri della II declinazione hanno il nominativo in –um (bellum)." },
+    { q: "Qual è il vocativo singolare di 'dominus'?", options: ["domine", "dominus", "domini", "dominum"], answer: 0, exp: "Il vocativo singolare della II declinazione in –us esce in –e." },
+    { q: "Quale parola appartiene alla II declinazione?", options: ["servus", "puella", "rex", "dies"], answer: 0, exp: "Servus, –i è un tipico esempio di II declinazione." },
+    { q: "Qual è il dativo singolare di 'puer'?", options: ["puero", "pueri", "puerum", "puer"], answer: 0, exp: "Il dativo singolare della II declinazione esce in –o." },
+    { q: "Qual è il genitivo plurale dei neutri della II declinazione?", options: ["–orum", "–arum", "–um", "–ium"], answer: 0, exp: "Il genitivo plurale della II declinazione esce in –orum." },
+    { q: "Come si declina 'bellum' al nominativo plurale?", options: ["bella", "belli", "bellorum", "bellis"], answer: 0, exp: "I neutri al plurale hanno nominativo (e accusativo) in –a." },
+    { q: "Qual è il dativo plurale della II declinazione?", options: ["–is", "–orum", "–os", "–i"], answer: 0, exp: "Dativo e ablativo plurale della II declinazione: –is." },
+    { q: "Qual è l'accusativo singolare di 'filius'?", options: ["filium", "filii", "filio", "fili"], answer: 0, exp: "L'accusativo singolare della II declinazione esce in –um." },
+    { q: "'Puer' ha il genitivo singolare in:", options: ["pueri", "pueris", "puero", "puerorum"], answer: 0, exp: "Puer appartiene alla II declinazione: genitivo pueri." },
+    { q: "Qual è l'ablativo singolare di 'amicus'?", options: ["amico", "amici", "amicum", "amice"], answer: 0, exp: "L'ablativo singolare della II declinazione esce in –o." },
+    { q: "Quale caso dei neutri plurali coincide con il nominativo?", options: ["Accusativo", "Genitivo", "Dativo", "Vocativo"], answer: 0, exp: "Nei neutri, nominativo e accusativo plurale coincidono (bella)." },
+    { q: "Qual è il vocativo di 'filius'?", options: ["fili", "filie", "filios", "filium"], answer: 0, exp: "I sostantivi in –ius formano il vocativo in –i (fili)." },
+    { q: "'Vir' appartiene alla II declinazione. Qual è il suo genitivo singolare?", options: ["viri", "viris", "viro", "virorum"], answer: 0, exp: "Vir, viri: genitivo singolare viri." },
+    { q: "Come si traduce 'dominorum'?", options: ["dei padroni", "ai padroni", "i padroni", "dai padroni"], answer: 0, exp: "–orum è il genitivo plurale: 'dei padroni'." },
+    { q: "Qual è il nominativo plurale di 'templum'?", options: ["templa", "templi", "templorum", "templis"], answer: 0, exp: "I neutri della II declinazione hanno nominativo plurale in –a." },
+    { q: "Qual è l'accusativo plurale di 'servus'?", options: ["servos", "servis", "servorum", "servi"], answer: 0, exp: "L'accusativo plurale della II declinazione esce in –os." },
+    { q: "Quale genere prevale nella II declinazione?", options: ["Maschile e neutro", "Femminile", "Solo neutro", "Solo maschile"], answer: 0, exp: "La II declinazione comprende maschili (–us, –er) e neutri (–um)." },
+  ],
+  dec3: [
+    { q: "Qual è il genitivo singolare della III declinazione?", options: ["–is", "–i", "–ae", "–ei"], answer: 0, exp: "Il genitivo singolare della III declinazione esce in –is (es. regis)." },
+    { q: "Come si riconosce il tema di un sostantivo della III declinazione?", options: ["Dal genitivo singolare togliendo –is", "Dal nominativo", "Dal dativo plurale", "Dall'accusativo"], answer: 0, exp: "Il tema si ottiene togliendo –is dal genitivo singolare." },
+    { q: "Quale dei seguenti è un sostantivo della III declinazione?", options: ["rex, regis", "rosa, rosae", "dominus, domini", "res, rei"], answer: 0, exp: "Rex, regis è un classico esempio di III declinazione." },
+    { q: "Qual è il dativo/ablativo plurale della III declinazione?", options: ["–ibus", "–is", "–orum", "–arum"], answer: 0, exp: "Dativo e ablativo plurale della III declinazione escono in –ibus." },
+    { q: "Come escono i neutri della III declinazione al nominativo plurale?", options: ["–a o –ia", "–es", "–is", "–i"], answer: 0, exp: "I neutri della III declinazione hanno nominativo plurale in –a o –ia." },
+    { q: "Quale tipo di III declinazione ha il genitivo plurale in –ium?", options: ["Imparisillabi con due consonanti", "Parisillabi", "Neutri in –e, –al, –ar", "Sia parisillabi che neutri in –e/–al/–ar"], answer: 3, exp: "Parisillabi e neutri in –e, –al, –ar formano il genitivo plurale in –ium." },
+    { q: "Qual è l'accusativo singolare di un sostantivo maschile/femminile della III declinazione?", options: ["–em", "–am", "–um", "–im"], answer: 0, exp: "L'accusativo singolare m/f della III declinazione esce in –em." },
+    { q: "Come si traduce 'militibus'?", options: ["ai soldati / dai soldati", "dei soldati", "i soldati", "i soldati (acc.)"], answer: 0, exp: "–ibus è dativo o ablativo plurale: 'ai soldati' o 'dai soldati'." },
+    { q: "Qual è il nominativo plurale di 'miles, militis'?", options: ["milites", "militis", "militibus", "militum"], answer: 0, exp: "Il nominativo plurale m/f della III declinazione esce in –es." },
+    { q: "Cosa sono i 'parisillabi' nella III declinazione?", options: ["Sostantivi con ugual numero di sillabe in nom. e gen. sing.", "Sostantivi con più sillabe al genitivo", "Sostantivi neutri", "Sostantivi di genere misto"], answer: 0, exp: "Parisillabi = uguale numero di sillabe al nominativo e genitivo singolare." },
+    { q: "Qual è il genitivo plurale di 'rex' (imparisillabo)?", options: ["regum", "regium", "regibus", "reges"], answer: 0, exp: "Gli imparisillabi hanno genitivo plurale in –um (regum)." },
+    { q: "Come si declina 'corpus, corporis' all'ablativo singolare?", options: ["corpore", "corporis", "corpori", "corpus"], answer: 0, exp: "L'ablativo singolare della III declinazione esce in –e." },
+    { q: "Quale caso usa –em nell'accusativo singolare della III declinazione?", options: ["Maschile e femminile", "Solo neutro", "Solo maschile", "Solo femminile"], answer: 0, exp: "Maschili e femminili usano –em all'accusativo singolare." },
+    { q: "Qual è il dativo singolare di 'consul, consulis'?", options: ["consuli", "consulis", "consule", "consulem"], answer: 0, exp: "Il dativo singolare della III declinazione esce in –i." },
+    { q: "Come si forma il nominativo plurale dei neutri in –us (es. corpus)?", options: ["–ora", "–a", "–ia", "–es"], answer: 0, exp: "I neutri in –us formano il nominativo plurale in –ora (corpora)." },
+    { q: "Qual è la caratteristica degli imparisillabi?", options: ["Più sillabe al genitivo che al nominativo", "Stesse sillabe ovunque", "Meno sillabe al genitivo", "Solo femminili"], answer: 0, exp: "Imparisillabi: il genitivo ha una sillaba in più rispetto al nominativo." },
+    { q: "Come si traduce 'civium'?", options: ["dei cittadini", "ai cittadini", "i cittadini", "dai cittadini"], answer: 0, exp: "–ium è genitivo plurale dei parisillabi: 'dei cittadini'." },
+    { q: "Qual è l'ablativo plurale di 'lex, legis'?", options: ["legibus", "legum", "leges", "legi"], answer: 0, exp: "Ablativo plurale III declinazione: –ibus (legibus)." },
+    { q: "A quale caso appartiene la desinenza –i nel singolare della III declinazione?", options: ["Dativo", "Genitivo", "Ablativo", "Nominativo"], answer: 0, exp: "–i al singolare della III declinazione corrisponde al dativo." },
+    { q: "Qual è l'accusativo plurale di 'pars, partis'?", options: ["partes", "partis", "partibus", "partium"], answer: 0, exp: "L'accusativo plurale m/f della III declinazione esce in –es." },
+  ],
+  dec4: [
+    { q: "Qual è il genitivo singolare della IV declinazione?", options: ["–us", "–i", "–is", "–ei"], answer: 0, exp: "Il genitivo singolare della IV declinazione esce in –us (es. manus → manus)." },
+    { q: "Quale sostantivo appartiene alla IV declinazione?", options: ["manus", "rosa", "rex", "dies"], answer: 0, exp: "Manus, –us è il modello classico della IV declinazione." },
+    { q: "Come escono i neutri della IV declinazione al nominativo singolare?", options: ["–u", "–us", "–um", "–a"], answer: 0, exp: "I neutri della IV declinazione hanno nominativo singolare in –u (es. genu)." },
+    { q: "Qual è il dativo singolare di 'manus'?", options: ["manui", "manus", "manum", "manu"], answer: 0, exp: "Il dativo singolare della IV declinazione esce in –ui." },
+    { q: "Qual è l'accusativo singolare di 'exercitus'?", options: ["exercitum", "exercitus", "exercitui", "exercitu"], answer: 0, exp: "L'accusativo singolare della IV declinazione esce in –um." },
+    { q: "Qual è il nominativo plurale di 'manus'?", options: ["manus", "manuum", "manibus", "manum"], answer: 0, exp: "Il nominativo plurale della IV declinazione esce in –us (come il singolare)." },
+    { q: "Qual è il genitivo plurale della IV declinazione?", options: ["–uum", "–orum", "–arum", "–um"], answer: 0, exp: "Il genitivo plurale della IV declinazione esce in –uum." },
+    { q: "Qual è l'ablativo singolare di 'manus'?", options: ["manu", "manus", "manum", "manui"], answer: 0, exp: "L'ablativo singolare della IV declinazione esce in –u." },
+    { q: "Quale genere predomina nella IV declinazione?", options: ["Maschile", "Femminile", "Neutro", "Tutti uguali"], answer: 0, exp: "La IV declinazione è prevalentemente maschile, con poche eccezioni femminili." },
+    { q: "Qual è il dativo/ablativo plurale della IV declinazione?", options: ["–ibus", "–uum", "–us", "–ibus"], answer: 0, exp: "Dativo e ablativo plurale della IV declinazione escono in –ibus." },
+    { q: "Come si traduce 'exercituum'?", options: ["degli eserciti", "agli eserciti", "gli eserciti", "dagli eserciti"], answer: 0, exp: "–uum è genitivo plurale: 'degli eserciti'." },
+    { q: "Quale sostantivo femminile appartiene alla IV declinazione?", options: ["domus", "puella", "mater", "res"], answer: 0, exp: "Domus, –us è femminile di IV declinazione (casa)." },
+    { q: "Come si traduce 'manibus'?", options: ["alle mani / dalle mani", "delle mani", "le mani", "una mano"], answer: 0, exp: "–ibus è dativo o ablativo plurale." },
+    { q: "Qual è l'accusativo plurale di 'fructus'?", options: ["fructus", "fructuum", "fructibus", "fructum"], answer: 0, exp: "L'accusativo plurale della IV declinazione esce in –us." },
+    { q: "Qual è il nominativo singolare della IV declinazione maschile?", options: ["–us", "–a", "–is", "–u"], answer: 0, exp: "Il nominativo singolare della IV declinazione maschile esce in –us." },
+    { q: "Come si declina 'genu' (neutro) al nominativo plurale?", options: ["genua", "genus", "genuum", "genibus"], answer: 0, exp: "I neutri della IV declinazione hanno nominativo plurale in –ua." },
+    { q: "Qual è il genitivo singolare di 'senatus'?", options: ["senatus", "senati", "senatui", "senatu"], answer: 0, exp: "IV declinazione: genitivo singolare in –us (senatus)." },
+    { q: "Cosa distingue la IV dalla II declinazione nelle desinenze?", options: ["IV ha –us al gen. sing., II ha –i", "Sono identiche", "IV ha –i, II ha –us", "Non c'è differenza"], answer: 0, exp: "La IV declinazione ha –us al genitivo singolare, la II ha –i." },
+    { q: "Qual è il dativo singolare di 'domus'?", options: ["domui / domo", "domus", "domum", "domi"], answer: 0, exp: "Domus ha dativo singolare domui o domo (forma arcaica)." },
+    { q: "Qual è l'ablativo plurale di 'exercitus'?", options: ["exercitibus", "exercituum", "exercitus", "exercitum"], answer: 0, exp: "Ablativo plurale IV declinazione: –ibus." },
+  ],
+  dec5: [
+    { q: "Qual è il genitivo singolare della V declinazione?", options: ["–ei", "–i", "–is", "–ae"], answer: 0, exp: "Il genitivo singolare della V declinazione esce in –ei (es. diei)." },
+    { q: "Quale sostantivo è il modello della V declinazione?", options: ["dies, diei", "res, rei", "manus, manus", "ros, roris"], answer: 0, exp: "Dies, diei (giorno) è il modello principale della V declinazione." },
+    { q: "Quale genere hanno quasi tutti i sostantivi della V declinazione?", options: ["Femminile", "Maschile", "Neutro", "Variabile"], answer: 0, exp: "La V declinazione è quasi esclusivamente femminile, eccetto dies e meridies." },
+    { q: "Qual è il nominativo singolare della V declinazione?", options: ["–es", "–a", "–us", "–is"], answer: 0, exp: "Il nominativo singolare della V declinazione esce in –es." },
+    { q: "Qual è il nominativo plurale di 'res'?", options: ["res", "rerum", "rebus", "rem"], answer: 0, exp: "Il nominativo plurale della V declinazione esce in –es (come il singolare)." },
+    { q: "Qual è il genitivo plurale della V declinazione?", options: ["–erum", "–orum", "–arum", "–ium"], answer: 0, exp: "Il genitivo plurale della V declinazione esce in –erum." },
+    { q: "Qual è il dativo singolare di 'dies'?", options: ["diei", "diei", "die", "dierum"], answer: 0, exp: "Il dativo singolare della V declinazione esce in –ei." },
+    { q: "Come si traduce 'rerum'?", options: ["delle cose", "alle cose", "le cose", "dalle cose"], answer: 0, exp: "–erum è genitivo plurale: 'delle cose'." },
+    { q: "Qual è l'accusativo singolare di 'res'?", options: ["rem", "res", "rei", "rebus"], answer: 0, exp: "L'accusativo singolare della V declinazione esce in –em." },
+    { q: "Qual è l'ablativo singolare di 'dies'?", options: ["die", "diei", "diem", "dierum"], answer: 0, exp: "L'ablativo singolare della V declinazione esce in –e." },
+    { q: "Qual è il dativo/ablativo plurale della V declinazione?", options: ["–ebus", "–ibus", "–is", "–bus"], answer: 0, exp: "Dativo e ablativo plurale della V declinazione escono in –ebus." },
+    { q: "Quale dei seguenti è maschile nella V declinazione?", options: ["dies", "res", "spes", "acies"], answer: 0, exp: "Dies e meridies sono i soli maschili della V declinazione." },
+    { q: "Qual è il nominativo plurale di 'spes' (speranza)?", options: ["spes", "sperum", "spebus", "spem"], answer: 0, exp: "Nominativo plurale V declinazione: –es (spes)." },
+    { q: "Come si forma l'accusativo plurale della V declinazione?", options: ["–es", "–em", "–erum", "–ebus"], answer: 0, exp: "L'accusativo plurale della V declinazione esce in –es." },
+    { q: "Qual è il genitivo singolare di 'spes'?", options: ["spei", "speis", "spem", "spebus"], answer: 0, exp: "Genitivo singolare V declinazione: –ei (spei)." },
+    { q: "Quanti sostantivi della V declinazione hanno il plurale completo?", options: ["Solo dies e res", "Tutti", "Nessuno", "Solo spes"], answer: 0, exp: "Solo dies e res hanno il paradigma completo al plurale." },
+    { q: "Come si traduce 'diebus'?", options: ["ai giorni / dai giorni", "dei giorni", "i giorni", "un giorno"], answer: 0, exp: "–ebus è dativo o ablativo plurale: 'ai giorni' o 'dai giorni'." },
+    { q: "Qual è la desinenza del vocativo singolare nella V declinazione?", options: ["–es (come nominativo)", "–ei", "–em", "–e"], answer: 0, exp: "Il vocativo singolare della V declinazione è uguale al nominativo (–es)." },
+    { q: "Qual è l'ablativo plurale di 'res'?", options: ["rebus", "rerum", "res", "rem"], answer: 0, exp: "Ablativo plurale V declinazione: –ebus (rebus)." },
+    { q: "Quale V declinazione significa 'fede' in latino?", options: ["fides, fidei", "fons, fontis", "fama, famae", "forma, formae"], answer: 0, exp: "Fides, fidei è un sostantivo femminile della V declinazione." },
+  ],
+  complementi: [
+    { q: "Quale caso latino indica il complemento di specificazione?", options: ["Genitivo", "Dativo", "Ablativo", "Accusativo"], answer: 0, exp: "Il complemento di specificazione è espresso dal genitivo." },
+    { q: "Con quale caso si esprime il complemento di termine?", options: ["Dativo", "Genitivo", "Accusativo", "Ablativo"], answer: 0, exp: "Il complemento di termine è espresso dal dativo." },
+    { q: "Il complemento oggetto si esprime con:", options: ["Accusativo", "Dativo", "Genitivo", "Ablativo"], answer: 0, exp: "Il complemento oggetto usa l'accusativo." },
+    { q: "Il complemento d'agente si esprime con:", options: ["a/ab + ablativo", "Ablativo semplice", "Dativo", "Accusativo"], answer: 0, exp: "Con verbi passivi, il complemento d'agente usa a/ab + ablativo." },
+    { q: "Il complemento di causa efficiente (cosa) si esprime con:", options: ["Ablativo semplice", "a/ab + ablativo", "Dativo", "Genitivo"], answer: 0, exp: "Con cose o animali, si usa l'ablativo semplice (senza preposizione)." },
+    { q: "Il complemento di luogo 'stato in luogo' si esprime con:", options: ["in + ablativo", "in + accusativo", "ad + accusativo", "Ablativo semplice"], answer: 0, exp: "Lo stato in luogo si esprime con in + ablativo." },
+    { q: "Il complemento di moto a luogo si esprime con:", options: ["in/ad + accusativo", "in + ablativo", "a/ab + ablativo", "ex + ablativo"], answer: 0, exp: "Il moto a luogo usa in o ad + accusativo." },
+    { q: "Il complemento di moto da luogo si esprime con:", options: ["a/ab, de, ex + ablativo", "in + accusativo", "in + ablativo", "ad + accusativo"], answer: 0, exp: "Il moto da luogo usa a/ab, de o ex + ablativo." },
+    { q: "Come si esprime il complemento di mezzo?", options: ["Ablativo semplice", "Dativo", "Accusativo", "Genitivo"], answer: 0, exp: "Il complemento di mezzo usa l'ablativo semplice (senza preposizione)." },
+    { q: "Come si esprime il complemento di modo?", options: ["cum + ablativo (o ablativo da solo se c'è agg.)", "Dativo", "Genitivo", "Accusativo"], answer: 0, exp: "Il complemento di modo usa cum + ablativo, o ablativo semplice con aggettivo." },
+    { q: "Come si esprime il complemento di compagnia?", options: ["cum + ablativo", "Ablativo semplice", "Dativo", "Accusativo"], answer: 0, exp: "Il complemento di compagnia usa cum + ablativo." },
+    { q: "Come si esprime il complemento di tempo determinato?", options: ["Ablativo semplice", "in + ablativo", "Accusativo", "Genitivo"], answer: 0, exp: "Il complemento di tempo determinato usa l'ablativo semplice." },
+    { q: "Come si esprime il complemento di tempo continuato (durata)?", options: ["Accusativo semplice", "Ablativo semplice", "in + ablativo", "Dativo"], answer: 0, exp: "La durata nel tempo si esprime con l'accusativo semplice." },
+    { q: "Come si esprime il complemento predicativo del soggetto?", options: ["Nominativo", "Accusativo", "Dativo", "Genitivo"], answer: 0, exp: "Il predicativo del soggetto usa il nominativo (concordato col soggetto)." },
+    { q: "Come si esprime il complemento di vantaggio/svantaggio?", options: ["Dativo", "Genitivo", "Ablativo", "Accusativo"], answer: 0, exp: "Il complemento di vantaggio o svantaggio usa il dativo." },
+    { q: "Il complemento di argomento si esprime con:", options: ["de + ablativo", "in + ablativo", "Genitivo", "Dativo"], answer: 0, exp: "Il complemento di argomento usa de + ablativo." },
+    { q: "Il complemento di separazione si esprime con:", options: ["ab/de/ex + ablativo", "Accusativo", "Dativo", "Genitivo"], answer: 0, exp: "Il complemento di separazione usa ab, de o ex + ablativo." },
+    { q: "Il complemento di qualità si esprime con:", options: ["Genitivo o ablativo con aggettivo", "Dativo", "Accusativo", "Nominativo"], answer: 0, exp: "Il complemento di qualità usa genitivo o ablativo con aggettivo concordato." },
+    { q: "Come si esprime il complemento di limitazione?", options: ["Ablativo semplice", "Dativo", "Accusativo", "Genitivo"], answer: 0, exp: "Il complemento di limitazione usa l'ablativo semplice." },
+    { q: "Come si esprime il complemento predicativo dell'oggetto?", options: ["Accusativo", "Nominativo", "Dativo", "Genitivo"], answer: 0, exp: "Il predicativo dell'oggetto usa l'accusativo (concordato con l'oggetto)." },
+  ],
+  indicativo_att: [
+    { q: "Come si forma il presente indicativo attivo della I coniugazione?", options: ["Tema + –o, –as, –at, –amus, –atis, –ant", "Tema + –eo, –es, –et", "Tema + –o, –is, –it", "Tema + –or, –aris, –atur"], answer: 0, exp: "I coniugazione presente attivo: am–o, am–as, am–at, am–amus, am–atis, am–ant." },
+    { q: "Come si forma il presente indicativo attivo della II coniugazione?", options: ["Tema + –eo, –es, –et, –emus, –etis, –ent", "Tema + –o, –as, –at", "Tema + –o, –is, –it", "Tema + –io, –is, –it"], answer: 0, exp: "II coniugazione presente attivo: mon–eo, mon–es, mon–et, mon–emus, mon–etis, mon–ent." },
+    { q: "Come si forma il presente indicativo attivo della III coniugazione?", options: ["Tema + –o, –is, –it, –imus, –itis, –unt", "Tema + –eo, –es, –et", "Tema + –o, –as, –at", "Tema + –io, –is, –it"], answer: 0, exp: "III coniugazione presente attivo: leg–o, leg–is, leg–it, leg–imus, leg–itis, leg–unt." },
+    { q: "Come si forma il futuro semplice attivo della I e II coniugazione?", options: ["Tema + –bo, –bis, –bit, –bimus, –bitis, –bunt", "Tema + –am, –es, –et", "Tema + –ebo, –ebis", "Tema + –iam, –ies"], answer: 0, exp: "I e II coniugazione: futuro attivo con –bo, –bis, –bit… (amabo, monebo...)." },
+    { q: "Come si forma il futuro semplice attivo della III e IV coniugazione?", options: ["Tema + –am, –es, –et, –emus, –etis, –ent", "Tema + –bo, –bis, –bit", "Tema + –ebo, –ebis", "Tema + –ibo, –ibis"], answer: 0, exp: "III e IV coniugazione: futuro attivo in –am, –es, –et (legam, audiam...)." },
+    { q: "Come si forma l'imperfetto indicativo attivo della I coniugazione?", options: ["Tema + –abam, –abas, –abat, –abamus, –abatis, –abant", "Tema + –eram, –eras", "Tema + –ibam, –ibas", "Tema + –ebam, –ebas"], answer: 0, exp: "Imperfetto attivo I coniugazione: am–abam, am–abas, am–abat, am–abamus, am–abatis, am–abant." },
+    { q: "Come si forma l'imperfetto indicativo attivo della II coniugazione?", options: ["Tema + –ebam, –ebas, –ebat…", "Tema + –abam, –abas", "Tema + –ibam, –ibas", "Tema + –eram, –eras"], answer: 0, exp: "II coniugazione imperfetto attivo: mon–ebam, mon–ebas, mon–ebat…" },
+    { q: "Come si forma il perfetto indicativo attivo?", options: ["Tema del perfetto + –i, –isti, –it, –imus, –istis, –erunt/–ere", "Tema del presente + –vi", "Tema del presente + –eram", "Participio perfetto + sum"], answer: 0, exp: "Perfetto attivo: amav–i, amav–isti, amav–it, amav–imus, amav–istis, amav–erunt." },
+    { q: "Come si riconosce la III persona plurale del perfetto attivo?", options: ["–erunt oppure –ere", "–ant", "–unt", "–bant"], answer: 0, exp: "La III persona plurale del perfetto attivo esce in –erunt o nella variante arcaica –ere." },
+    { q: "Come si forma il piuccheperfetto indicativo attivo?", options: ["Tema del perfetto + –eram, –eras, –erat, –eramus, –eratis, –erant", "Tema del perfetto + –i, –isti", "Tema del presente + –abam", "Participio perfetto + eram"], answer: 0, exp: "Piuccheperfetto attivo: amav–eram, amav–eras, amav–erat…" },
+    { q: "Come si forma il futuro anteriore attivo?", options: ["Tema del perfetto + –ero, –eris, –erit, –erimus, –eritis, –erint", "Tema del perfetto + –eram", "Tema + –bo", "Participio + ero"], answer: 0, exp: "Futuro anteriore attivo: amav–ero, amav–eris, amav–erit…" },
+    { q: "Cosa esprime il futuro anteriore attivo?", options: ["Un'azione che sarà già compiuta rispetto a un'altra futura", "Un'azione futura semplice", "Un'azione passata recente", "Contemporaneità nel passato"], answer: 0, exp: "Il futuro anteriore indica anteriorità rispetto a un fatto futuro (es. Cum veneris, loquemur)." },
+    { q: "Cosa indica l'imperfetto indicativo?", options: ["Azione passata continua, abituale o in corso di svolgimento", "Azione passata puntuale e conclusa", "Azione futura", "Azione anteriore al passato"], answer: 0, exp: "L'imperfetto descrive azioni in corso, abituali o ripetute nel passato." },
+    { q: "Come si forma il presente indicativo attivo di 'sum'?", options: ["sum, es, est, sumus, estis, sunt", "sum, sis, sit, simus, sitis, sint", "eram, eras, erat", "ero, eris, erit"], answer: 0, exp: "Presente di sum: sum, es, est, sumus, estis, sunt." },
+    { q: "Come si forma l'imperfetto indicativo attivo di 'sum'?", options: ["eram, eras, erat, eramus, eratis, erant", "sum, es, est", "ero, eris, erit", "fui, fuisti, fuit"], answer: 0, exp: "Imperfetto di sum: eram, eras, erat, eramus, eratis, erant." },
+    { q: "Quale desinenza personale attiva caratterizza la I persona singolare nei tempi del presente?", options: ["–o", "–s", "–t", "–m"], answer: 0, exp: "La I persona singolare attiva nei tempi del sistema del presente esce in –o." },
+    { q: "Quale desinenza personale attiva caratterizza la I persona singolare nei tempi del perfetto (e nell'imperfetto/piuccheperfetto)?", options: ["–m (imperfetto/piuccheperfetto) e –i (perfetto)", "–o", "–s", "–r"], answer: 0, exp: "Nei tempi storici (imperfetto, piuccheperfetto) la I pers. sing. attiva esce in –m; nel perfetto esce in –i." },
+    { q: "Come si chiama il sistema di tempi formato da presente, imperfetto e futuro?", options: ["Sistema del presente (infectum)", "Sistema del perfetto (perfectum)", "Sistema del futuro", "Sistema del piuccheperfetto"], answer: 0, exp: "Presente, imperfetto e futuro semplice formano il sistema dell'infectum (azione non compiuta)." },
+    { q: "Come si chiama il sistema di tempi formato da perfetto, piuccheperfetto e futuro anteriore?", options: ["Sistema del perfetto (perfectum)", "Sistema del presente (infectum)", "Sistema del futuro", "Sistema dell'imperfetto"], answer: 0, exp: "Perfetto, piuccheperfetto e futuro anteriore formano il sistema del perfectum (azione compiuta)." },
+    { q: "Come si traduce 'amavistis'?", options: ["Voi avete amato / amaste", "Voi amate", "Voi amavate", "Voi amerete"], answer: 0, exp: "Amavistis = perfetto indicativo attivo II persona plurale: 'voi avete amato / amaste'." },
+  ],
+  indicativo_pass: [
+    { q: "Come si forma il presente indicativo passivo della I coniugazione?", options: ["Tema + –or, –aris, –atur, –amur, –amini, –antur", "Tema + –o, –as, –at", "Tema + –bar, –baris, –batur", "Tema + –bor, –beris, –bitur"], answer: 0, exp: "I coniugazione presente passivo: am–or, am–aris, am–atur, am–amur, am–amini, am–antur." },
+    { q: "Come si forma il presente indicativo passivo della II coniugazione?", options: ["Tema + –eor, –eris, –etur, –emur, –emini, –entur", "Tema + –or, –aris, –atur", "Tema + –ior, –iris, –itur", "Tema + –bor, –beris, –bitur"], answer: 0, exp: "II coniugazione presente passivo: mon–eor, mon–eris, mon–etur, mon–emur, mon–emini, mon–entur." },
+    { q: "Quale desinenza caratterizza la I persona singolare del passivo?", options: ["–or (presente) / –r aggiunto alla forma attiva (altri tempi)", "–ris", "–tur", "–ntur"], answer: 0, exp: "La I persona singolare passiva esce in –or al presente; negli altri tempi si aggiunge –r alla forma attiva corrispondente." },
+    { q: "Come si forma l'imperfetto indicativo passivo della I coniugazione?", options: ["Tema + –abar, –abaris, –abatur, –abamur, –abamini, –abantur", "Tema + –bar, –baris", "Participio + eram", "Tema + –amur, –amini"], answer: 0, exp: "I coniugazione imperfetto passivo: am–abar, am–abaris, am–abatur…" },
+    { q: "Come si forma il futuro semplice passivo della I e II coniugazione?", options: ["Tema + –bor, –beris, –bitur, –bimur, –bimini, –buntur", "Tema + –or, –aris", "Tema + –ar, –eris, –etur", "Tema + –ebar, –ebaris"], answer: 0, exp: "I e II coniugazione futuro passivo: am–bor, am–beris, am–bitur… (amabor, amaberis...)." },
+    { q: "Come si forma il futuro semplice passivo della III e IV coniugazione?", options: ["Tema + –ar, –eris, –etur, –emur, –emini, –entur", "Tema + –bor, –beris, –bitur", "Tema + –or, –aris, –atur", "Tema + –ior, –iris, –itur"], answer: 0, exp: "III e IV coniugazione futuro passivo: leg–ar, leg–eris, leg–etur…" },
+    { q: "Come si forma il perfetto indicativo passivo?", options: ["Participio perfetto passivo (–us/–a/–um) + sum, es, est…", "Tema del perfetto + –r", "Infinito presente + eram", "Tema + –atus"], answer: 0, exp: "Perfetto passivo: amatus sum, amatus es, amatus est, amati sumus, amati estis, amati sunt." },
+    { q: "Come si forma il piuccheperfetto indicativo passivo?", options: ["Participio perfetto passivo + eram, eras, erat…", "Participio + sum", "Tema + –eram", "Infinito + fueram"], answer: 0, exp: "Piuccheperfetto passivo: amatus eram, amatus eras, amatus erat, amati eramus…" },
+    { q: "Come si forma il futuro anteriore passivo?", options: ["Participio perfetto passivo + ero, eris, erit…", "Participio + sum", "Tema del perfetto + –ero", "Infinito + ero"], answer: 0, exp: "Futuro anteriore passivo: amatus ero, amatus eris, amatus erit…" },
+    { q: "Perché il participio perfetto passivo concorda col soggetto nei tempi passivi composti?", options: ["Perché svolge funzione di aggettivo predicativo concordato col soggetto", "Perché è invariabile", "Perché è un avverbio", "Per convenzione grammaticale senza motivazione"], answer: 0, exp: "Il participio perfetto passivo (amatus/amata/amatum) è un aggettivo e concorda in genere e numero col soggetto della frase." },
+    { q: "Come si traduce 'puella laudata est'?", options: ["La ragazza è stata lodata / fu lodata", "La ragazza è lodata ora", "La ragazza deve essere lodata", "La ragazza stava per essere lodata"], answer: 0, exp: "Laudata est = perfetto passivo (participio laudata concordato con puella, femm.): 'fu lodata / è stata lodata'." },
+    { q: "Come si traduce 'milites victi erant'?", options: ["I soldati erano stati sconfitti", "I soldati sono stati sconfitti", "I soldati furono sconfitti", "I soldati devono essere sconfitti"], answer: 0, exp: "Victi erant = piuccheperfetto passivo (participio victi concordato con milites, masc. plur.): 'erano stati sconfitti'." },
+    { q: "Quale caso usa il complemento d'agente con i verbi passivi?", options: ["a/ab + ablativo", "Ablativo semplice", "Dativo", "Accusativo"], answer: 0, exp: "Con i verbi passivi, il complemento d'agente (persona che compie l'azione) usa a/ab + ablativo." },
+    { q: "Quale caso usa il complemento di causa efficiente (cosa/animale) con i verbi passivi?", options: ["Ablativo semplice (senza preposizione)", "a/ab + ablativo", "Dativo", "Genitivo"], answer: 0, exp: "Con cose o animali si usa l'ablativo semplice: fulmine ictus est = fu colpito dal fulmine." },
+    { q: "Come si forma l'imperfetto passivo della III coniugazione?", options: ["Tema + –ebar, –ebaris, –ebatur, –ebamur, –ebamini, –ebantur", "Tema + –abar, –abaris", "Participio + eram", "Tema + –ibar, –ibaris"], answer: 0, exp: "III coniugazione imperfetto passivo: leg–ebar, leg–ebaris, leg–ebatur…" },
+    { q: "Come si traduce 'amabatur'?", options: ["Era amato/a (imperfetto passivo III persona singolare)", "Sarà amato/a", "È amato/a", "Fu amato/a"], answer: 0, exp: "Amabatur = imperfetto passivo III pers. sing. I coniugazione: 'era amato/a'." },
+    { q: "Come si traduce 'laudabuntur'?", options: ["Saranno lodati/e (futuro passivo III persona plurale)", "Erano lodati/e", "Sono lodati/e", "Furono lodati/e"], answer: 0, exp: "Laudabuntur = futuro passivo III pers. plur. I coniugazione: 'saranno lodati/e'." },
+    { q: "In 'liber a magistro legitur', qual è il complemento d'agente?", options: ["a magistro", "liber", "legitur", "Nessuno"], answer: 0, exp: "A magistro = complemento d'agente (persona) con a/ab + ablativo. Legitur = 'è letto' (presente passivo)." },
+    { q: "Come si forma il presente passivo di 'sum'?", options: ["Sum non ha forma passiva (è già verbo copulativo)", "Somor, someris, sometur", "Sumir, suneris", "Sumor, sumeris, sumitur"], answer: 0, exp: "Sum non ha diatesi passiva: è un verbo copulativo che non ammette trasformazione passiva." },
+    { q: "Qual è la II persona singolare del futuro passivo di 'moneo'?", options: ["moneberis", "monebis", "moneris", "monebaris"], answer: 0, exp: "Futuro passivo II pers. sing. II coniugazione: mon–eberis ('sarai ammonito/a')." },
+  ],
+  congiuntivo_att: [
+    { q: "Come si forma il presente congiuntivo attivo della I coniugazione?", options: ["Tema + –em, –es, –et, –emus, –etis, –ent", "Tema + –am, –as, –at", "Tema + –im, –is, –it", "Tema + –o, –as, –at"], answer: 0, exp: "Presente congiuntivo attivo I coniugazione: am–em, am–es, am–et, am–emus, am–etis, am–ent." },
+    { q: "Come si forma il presente congiuntivo attivo della II coniugazione?", options: ["Tema + –eam, –eas, –eat, –eamus, –eatis, –eant", "Tema + –em, –es, –et", "Tema + –am, –as, –at", "Tema + –iam, –ias, –iat"], answer: 0, exp: "II coniugazione presente congiuntivo attivo: mon–eam, mon–eas, mon–eat…" },
+    { q: "Come si forma l'imperfetto congiuntivo attivo?", options: ["Infinito presente attivo + –m, –s, –t, –mus, –tis, –nt", "Tema del perfetto + –erim", "Tema + –am", "Tema + –ssem"], answer: 0, exp: "Imperfetto congiuntivo attivo: infinito presente + desinenze (amarem, amares, amaret…)." },
+    { q: "Come si forma il perfetto congiuntivo attivo?", options: ["Tema del perfetto + –erim, –eris, –erit, –erimus, –eritis, –erint", "Tema del perfetto + –i", "Participio + sim", "Tema + –erim"], answer: 0, exp: "Perfetto congiuntivo attivo: amav–erim, amav–eris, amav–erit…" },
+    { q: "Come si forma il piuccheperfetto congiuntivo attivo?", options: ["Tema del perfetto + –issem, –isses, –isset, –issemus, –issetis, –issent", "Participio + essem", "Infinito + –ssem", "Tema + –eram"], answer: 0, exp: "Piuccheperfetto congiuntivo attivo: amav–issem, amav–isses, amav–isset…" },
+    { q: "Con reggente al presente, quale congiuntivo attivo si usa per contemporaneità (consecutio)?", options: ["Congiuntivo presente", "Congiuntivo imperfetto", "Congiuntivo perfetto", "Congiuntivo piuccheperfetto"], answer: 0, exp: "Reggente al presente → contemporaneità: congiuntivo presente." },
+    { q: "Con reggente al presente, quale congiuntivo attivo si usa per anteriorità (consecutio)?", options: ["Congiuntivo perfetto", "Congiuntivo presente", "Congiuntivo imperfetto", "Congiuntivo piuccheperfetto"], answer: 0, exp: "Reggente al presente → anteriorità: congiuntivo perfetto." },
+    { q: "Con reggente al passato, quale congiuntivo attivo si usa per contemporaneità (consecutio)?", options: ["Congiuntivo imperfetto", "Congiuntivo presente", "Congiuntivo perfetto", "Congiuntivo piuccheperfetto"], answer: 0, exp: "Reggente al passato → contemporaneità: congiuntivo imperfetto." },
+    { q: "Con reggente al passato, quale congiuntivo attivo si usa per anteriorità (consecutio)?", options: ["Congiuntivo piuccheperfetto", "Congiuntivo imperfetto", "Congiuntivo perfetto", "Congiuntivo presente"], answer: 0, exp: "Reggente al passato → anteriorità: congiuntivo piuccheperfetto." },
+    { q: "Il congiuntivo esortativo (per esortazioni alla I persona plurale) è al:", options: ["Presente congiuntivo", "Imperfetto congiuntivo", "Perfetto congiuntivo", "Piuccheperfetto congiuntivo"], answer: 0, exp: "Il congiuntivo esortativo usa il presente: Amemus patriam! = Amiamo la patria!" },
+    { q: "Il congiuntivo dubitativo/deliberativo usa:", options: ["Presente (per domande attuali) o imperfetto (per domande passate)", "Solo il perfetto", "Solo il piuccheperfetto", "Solo il presente"], answer: 0, exp: "Deliberativo: Quid faciam? (presente, attuale) / Quid facerem? (imperfetto, passato)." },
+    { q: "Il congiuntivo ottativo con 'utinam' + presente esprime:", options: ["Un desiderio realizzabile nel presente/futuro", "Un desiderio irrealizzabile nel presente", "Un desiderio irrealizzabile nel passato", "Un ordine"], answer: 0, exp: "Utinam + congiuntivo presente = desiderio realizzabile: Utinam venias! = Magari tu venga!" },
+    { q: "Il congiuntivo ottativo con 'utinam' + imperfetto esprime:", options: ["Un desiderio irrealizzabile nel presente", "Un desiderio realizzabile", "Un desiderio irrealizzabile nel passato", "Un ordine negato"], answer: 0, exp: "Utinam + imperfetto = desiderio irrealizzabile nel presente: Utinam adesses! = Magari tu fossi qui (ma non sei)!" },
+    { q: "Come si forma il presente congiuntivo attivo di 'sum'?", options: ["sim, sis, sit, simus, sitis, sint", "sum, es, est", "eram, eras, erat", "ero, eris, erit"], answer: 0, exp: "Congiuntivo presente di sum: sim, sis, sit, simus, sitis, sint." },
+    { q: "Come si forma l'imperfetto congiuntivo attivo di 'sum'?", options: ["essem, esses, esset, essemus, essetis, essent", "sim, sis, sit", "fuerim, fueris", "fuissem, fuisses"], answer: 0, exp: "Imperfetto congiuntivo di sum: essem, esses, esset, essemus, essetis, essent." },
+    { q: "Il congiuntivo concessivo si traduce con:", options: ["'sia pure', 'concedo che', 'ammettiamo che'", "'affinché'", "'poiché'", "'quando'"], answer: 0, exp: "Il congiuntivo concessivo ammette qualcosa: Sit fur, sit… = Sia pure ladro, sia…" },
+    { q: "Come si traduce 'Ne id facias!'?", options: ["Non farlo! (congiuntivo proibitivo)", "Affinché tu non lo faccia", "Temo che tu lo faccia", "Sebbene tu lo faccia"], answer: 0, exp: "Ne + congiuntivo presente = congiuntivo proibitivo (divieto): 'Non farlo!'" },
+    { q: "Come si traduce 'Nescio quid dicas'?", options: ["Non so che cosa tu dica (interrogativa indiretta)", "Non so cosa dire", "Non so perché tu dica", "Non so cosa hai detto"], answer: 0, exp: "Interrogativa indiretta: nescio + quid + congiuntivo presente = 'non so cosa tu dica'." },
+    { q: "Come si traduce 'Miror cur venerit'?", options: ["Mi stupisco del perché sia venuto (interrogativa indiretta, ant.)", "Mi stupisco mentre viene", "Mi stupisco che verrà", "Mi stupisco sebbene venga"], answer: 0, exp: "Interrogativa indiretta: miror + cur + congiuntivo perfetto = anteriorità: 'mi stupisco del perché sia venuto'." },
+    { q: "In quale proposizione si usa il congiuntivo per esprimere una condizione impossibile nel presente?", options: ["Periodo ipotetico dell'irrealtà: se + imperfetto cong. → imperfetto cong.", "Periodo ipotetico della possibilità: se + presente cong.", "Periodo ipotetico della realtà: se + indicativo", "Non esiste questa costruzione"], answer: 0, exp: "Irrealtà nel presente: Si hoc facerem, errarem = Se facessi questo (ma non lo faccio), sbaglierei." },
+  ],
+  congiuntivo_pass: [
+    { q: "Come si forma il presente congiuntivo passivo della I coniugazione?", options: ["Tema + –er, –eris, –etur, –emur, –emini, –entur", "Tema + –or, –aris, –atur", "Tema + –ar, –aris, –atur", "Tema + –er, –iris, –itur"], answer: 0, exp: "I coniugazione presente congiuntivo passivo: am–er, am–eris, am–etur, am–emur, am–emini, am–entur." },
+    { q: "Come si forma l'imperfetto congiuntivo passivo?", options: ["Infinito presente attivo + –r alle desinenze passive (amarer, amareris, amaretur…)", "Participio perfetto + essem", "Tema + –barer, –bareris", "Infinito passivo + –m"], answer: 0, exp: "Imperfetto congiuntivo passivo: amarer, amareris, amaretur, amaremur, amaremini, amarentur." },
+    { q: "Come si forma il perfetto congiuntivo passivo?", options: ["Participio perfetto passivo + sim, sis, sit, simus, sitis, sint", "Tema del perfetto + –erim", "Participio + essem", "Infinito + sim"], answer: 0, exp: "Perfetto congiuntivo passivo: amatus sim, amatus sis, amatus sit…" },
+    { q: "Come si forma il piuccheperfetto congiuntivo passivo?", options: ["Participio perfetto passivo + essem, esses, esset, essemus, essetis, essent", "Participio + fuissem", "Tema + –issem", "Infinito passivo + essem"], answer: 0, exp: "Piuccheperfetto congiuntivo passivo: amatus essem, amatus esses, amatus esset…" },
+    { q: "Come si traduce 'Timeo ne laudetur'?", options: ["Temo che sia lodato/a (presente cong. passivo)", "Temo che sia stato lodato", "Temo che sarà lodato", "Temo di lodare"], answer: 0, exp: "Ne + laudetur (presente cong. passivo III pers. sing.): 'temo che sia lodato/a'." },
+    { q: "Come si traduce 'Rogavit ut epistula legeretur'?", options: ["Chiese che la lettera fosse letta (imperfetto cong. passivo)", "Chiese che la lettera sia letta", "Chiese che la lettera era letta", "Chiese di leggere la lettera"], answer: 0, exp: "Legeretur = imperfetto cong. passivo III pers. sing.: consecutio con reggente al passato → contemporaneità." },
+    { q: "Come si traduce 'Nescio a quo laudatus sim'?", options: ["Non so da chi sia stato lodato (perfetto cong. passivo)", "Non so da chi sarò lodato", "Non so da chi vengo lodato", "Non so da chi ero lodato"], answer: 0, exp: "Laudatus sim = perfetto cong. passivo: anteriorità rispetto a reggente al presente." },
+    { q: "Quale elemento del piuccheperfetto cong. passivo concorda col soggetto?", options: ["Il participio perfetto passivo (amatus/amata/amatum)", "Essem (che è invariabile)", "Entrambi", "Nessuno dei due"], answer: 0, exp: "Il participio perfetto passivo si concorda in genere e numero col soggetto; essem è invariabile." },
+    { q: "Come si traduce 'laudata esset' (riferito a 'puella')?", options: ["Fosse stata lodata (piuccheperfetto cong. passivo, femm.)", "Sia stata lodata", "Sarà stata lodata", "Era stata lodata"], answer: 0, exp: "Laudata esset = piuccheperfetto cong. passivo: anteriorità con reggente al passato. Femminile perché riferito a puella." },
+    { q: "Come si forma il presente congiuntivo passivo della III coniugazione?", options: ["Tema + –ar, –aris, –atur, –amur, –amini, –antur", "Tema + –er, –eris, –etur", "Tema + –or, –aris, –atur", "Tema + –iar, –iaris, –iatur"], answer: 0, exp: "III coniugazione presente congiuntivo passivo: leg–ar, leg–aris, leg–atur, leg–amur, leg–amini, leg–antur." },
+    { q: "Come si traduce 'Vult ut ametur'?", options: ["Vuole essere amato/a (ut + presente cong. passivo)", "Vuole amare", "Vuole che tu ami", "Vuole essere amato in futuro"], answer: 0, exp: "Ut + ametur (presente cong. passivo) = proposizione volitiva: 'vuole che egli/ella sia amato/a'." },
+    { q: "Come si traduce 'Si laudaretur, laetus esset'?", options: ["Se fosse lodato, sarebbe felice (irrealtà nel presente)", "Se viene lodato, è felice", "Se fosse stato lodato, sarebbe stato felice", "Quando veniva lodato, era felice"], answer: 0, exp: "Imperfetto congiuntivo passivo + imperfetto congiuntivo attivo = periodo ipotetico dell'irrealtà nel presente." },
+    { q: "Come si traduce 'Miror cur laudata sit'?", options: ["Mi stupisco del perché sia stata lodata (perfetto cong. passivo, anteriorità)", "Mi stupisco che sarà lodata", "Mi stupisco che venga lodata ora", "Mi stupisco che era lodata"], answer: 0, exp: "Cur laudata sit = interrogativa indiretta, perfetto cong. passivo: anteriorità rispetto al presente." },
+    { q: "Qual è la III persona plurale dell'imperfetto congiuntivo passivo di 'moneo'?", options: ["monerentur", "moneantur", "monebuntur", "monebantur"], answer: 0, exp: "Imperfetto cong. passivo III pers. plur. di moneo: monerentur." },
+    { q: "Come si forma il congiuntivo passivo nei tempi composti (perfetto e piuccheperfetto)?", options: ["Participio perfetto passivo + forme di esse al congiuntivo (sim/essem)", "Tema del perfetto + desinenze passive", "Infinito passivo + sim", "Gerundivo + sim"], answer: 0, exp: "I tempi composti passivi usano participio perfetto passivo + congiuntivo di esse (sim per il perfetto, essem per il piuccheperfetto)." },
+    { q: "Come si traduce 'Dubito num epistula missa sit'?", options: ["Dubito che la lettera sia stata inviata (perfetto cong. passivo)", "Dubito di inviare la lettera", "Dubito che la lettera sarà inviata", "Dubito che la lettera viene inviata"], answer: 0, exp: "Num + missa sit = interrogativa indiretta dubitativa, perfetto cong. passivo: anteriorità." },
+    { q: "Perché nell'imperfetto congiuntivo passivo si usa l'infinito attivo come base?", options: ["Perché l'imperfetto cong. passivo si forma sull'infinito presente attivo, a cui si aggiunge –r e le desinenze passive", "Per eccezione grammaticale", "Perché il passivo non ha imperfetto cong. proprio", "Perché deriva dal gerundivo"], answer: 0, exp: "Imperfetto cong. passivo: infinito presente attivo (amare) + –r → amarer, amareris, amaretur…" },
+    { q: "Quale è la I persona singolare del presente congiuntivo passivo di 'lego'?", options: ["legar", "leger", "legor", "legiar"], answer: 0, exp: "III coniugazione presente cong. passivo I pers. sing.: leg–ar." },
+    { q: "Quale è la I persona singolare del presente congiuntivo passivo di 'amo'?", options: ["amer", "amor", "amear", "amiar"], answer: 0, exp: "I coniugazione presente cong. passivo I pers. sing.: am–er." },
+    { q: "Come si traduce 'Caesar iussit ut captivi liberarentur'?", options: ["Cesare ordinò che i prigionieri fossero liberati (imperfetto cong. passivo)", "Cesare ordinò che i prigionieri siano liberati", "Cesare ordinò di liberare i prigionieri", "Cesare ordinò che i prigionieri erano stati liberati"], answer: 0, exp: "Liberarentur = imperfetto cong. passivo: consecutio con iussit (passato) → contemporaneità." },
+  ],
+  infinito_att: [
+    { q: "Come si forma l'infinito presente attivo della I coniugazione?", options: ["–are (am–are)", "–ire", "–ere", "–eri"], answer: 0, exp: "Infinito presente attivo I coniugazione: am–are." },
+    { q: "Come si forma l'infinito presente attivo della II coniugazione?", options: ["–ere (mon–ere)", "–are", "–ire", "–eri"], answer: 0, exp: "Infinito presente attivo II coniugazione: mon–ere." },
+    { q: "Come si forma l'infinito presente attivo della III coniugazione?", options: ["–ere (leg–ere)", "–are", "–ire", "–eri"], answer: 0, exp: "Infinito presente attivo III coniugazione: leg–ere." },
+    { q: "Come si forma l'infinito presente attivo della IV coniugazione?", options: ["–ire (aud–ire)", "–are", "–ere", "–eri"], answer: 0, exp: "Infinito presente attivo IV coniugazione: aud–ire." },
+    { q: "Come si forma l'infinito perfetto attivo?", options: ["Tema del perfetto + –isse (amav–isse)", "Tema del presente + –are", "Participio + esse", "Infinito presente + –isse"], answer: 0, exp: "Infinito perfetto attivo: amav–isse, monuisse, legisse, audivisse." },
+    { q: "Come si forma l'infinito futuro attivo?", options: ["Participio futuro attivo (–urus/–a/–um) + esse", "Tema + –turum esse", "Infinito presente + –urus", "Participio perfetto + esse"], answer: 0, exp: "Infinito futuro attivo: amaturum/amaturam/amaturum esse. Il participio concorda col soggetto accusativo." },
+    { q: "Nell'accusativo + infinitivo, cosa indica l'infinito presente attivo?", options: ["Contemporaneità rispetto al verbo reggente", "Anteriorità rispetto al verbo reggente", "Posteriorità rispetto al verbo reggente", "Durata nel passato"], answer: 0, exp: "Infinito presente = contemporaneità: Dico eum venire = dico che (lui) viene (nello stesso momento)." },
+    { q: "Nell'accusativo + infinitivo, cosa indica l'infinito perfetto attivo?", options: ["Anteriorità rispetto al verbo reggente", "Contemporaneità", "Posteriorità", "Azione abituale"], answer: 0, exp: "Infinito perfetto = anteriorità: Dico eum venisse = dico che (lui) è venuto / venne (prima)." },
+    { q: "Nell'accusativo + infinitivo, cosa indica l'infinito futuro attivo?", options: ["Posteriorità rispetto al verbo reggente", "Contemporaneità", "Anteriorità", "Ripetizione"], answer: 0, exp: "Infinito futuro = posteriorità: Dico eum venturum esse = dico che (lui) verrà (dopo)." },
+    { q: "Perché il participio nell'infinito futuro concorda col soggetto accusativo?", options: ["Perché il participio è un aggettivo e si concorda col nome cui si riferisce (soggetto dell'infinitiva, all'accusativo)", "Per convenzione", "Perché è invariabile", "Perché dipende dal verbo reggente"], answer: 0, exp: "Es.: Puto Iuliam venturam esse (non venturum): Iuliam è femminile, quindi venturam." },
+    { q: "Come si traduce 'Dicit se venire'?", options: ["Dice che lui stesso viene (soggetto uguale: se riflessivo)", "Dice che qualcuno viene", "Dice di venire (ordine)", "Dice che viene qualcosa"], answer: 0, exp: "Quando il soggetto dell'infinitiva coincide con quello della reggente si usa 'se': se venire = che lui stesso viene." },
+    { q: "Come si traduce 'Putabat se victurum esse'?", options: ["Pensava che lui stesso avrebbe vinto (inf. futuro, posteriorità)", "Pensava che lui stesso avesse vinto", "Pensava che lui stesso vincesse", "Pensava che lui stesso avrebbe subito una sconfitta"], answer: 0, exp: "Se victurum esse: se riflessivo + infinito futuro attivo (posteriorità rispetto a putabat)." },
+    { q: "Come si traduce 'Scio Ciceronem multa scripsisse'?", options: ["So che Cicerone ha scritto molte cose (inf. perfetto, anteriorità)", "So che Cicerone scrive molte cose", "So che Cicerone scriverà molte cose", "So che Cicerone scriveva molte cose"], answer: 0, exp: "Scripsisse = infinito perfetto attivo: anteriorità rispetto a scio." },
+    { q: "Come si forma l'infinito futuro attivo di 'esse' (sum)?", options: ["futurum esse (oppure fore)", "esse", "fuisse", "iri"], answer: 0, exp: "Infinito futuro di sum: futurum esse (o più brevemente fore)." },
+    { q: "Come si forma l'infinito perfetto attivo di 'esse' (sum)?", options: ["fuisse", "esse", "futurum esse", "fieri"], answer: 0, exp: "Infinito perfetto di sum: fuisse (= essere stato)." },
+    { q: "In 'Video pueros ludere', qual è il soggetto dell'infinitiva?", options: ["pueros (accusativo)", "video", "ludere", "Non c'è soggetto"], answer: 0, exp: "Pueros è all'accusativo: è il soggetto dell'accusativo + infinitivo. Video introduce la proposizione infinitiva." },
+    { q: "Con quale verbo si usa spesso 'nego' per la negazione nell'infinitiva?", options: ["Nego + infinito positivo (non si aggiunge 'non': nego venire = dico di non venire)", "Nego + non + infinito", "Nego + ne + congiuntivo", "Nego + infinito negativo"], answer: 0, exp: "Nego regge acc. + infinitivo con infinito positivo: il significato negativo è già in nego." },
+    { q: "Come si traduce 'Nuntiaverunt hostes fugisse'?", options: ["Annunciarono che i nemici erano fuggiti (inf. perfetto, anteriorità)", "Annunciarono che i nemici fuggiranno", "Annunciarono che i nemici fuggono", "Annunciarono di fuggire"], answer: 0, exp: "Fugisse = infinito perfetto attivo: anteriorità rispetto a nuntiaverunt (anch'esso al passato)." },
+    { q: "Quale infinito usa il supino in –um?", options: ["L'infinito futuro passivo (amatum iri)", "L'infinito perfetto passivo", "L'infinito presente attivo", "L'infinito futuro attivo"], answer: 0, exp: "Solo il futuro passivo usa il supino + iri: amatum iri = 'dover essere amato'." },
+    { q: "Come si traduce 'Spero me victoriam habiturum esse'?", options: ["Spero di ottenere la vittoria (inf. futuro, posteriorità, me riflessivo)", "Spero di aver ottenuto la vittoria", "Spero che tu ottenga la vittoria", "Spero di ottenere la vittoria in passato"], answer: 0, exp: "Me habitururm esse: me riflessivo + inf. futuro attivo (posteriorità rispetto a spero)." },
+  ],
+  infinito_pass: [
+    { q: "Come si forma l'infinito presente passivo della I coniugazione?", options: ["–ari (am–ari)", "–are", "–eri", "–i"], answer: 0, exp: "Infinito presente passivo I coniugazione: am–ari." },
+    { q: "Come si forma l'infinito presente passivo della II coniugazione?", options: ["–eri (mon–eri)", "–ere", "–ari", "–i"], answer: 0, exp: "Infinito presente passivo II coniugazione: mon–eri." },
+    { q: "Come si forma l'infinito presente passivo della III coniugazione?", options: ["–i (leg–i)", "–ere", "–ari", "–eri"], answer: 0, exp: "Infinito presente passivo III coniugazione: leg–i (nota: solo –i, non –eri)." },
+    { q: "Come si forma l'infinito presente passivo della IV coniugazione?", options: ["–iri (aud–iri)", "–ire", "–ari", "–i"], answer: 0, exp: "Infinito presente passivo IV coniugazione: aud–iri." },
+    { q: "Come si forma l'infinito perfetto passivo?", options: ["Participio perfetto passivo (–us/–a/–um) + esse", "Tema del perfetto + –isse", "Infinito presente + esse", "Tema + –atum esse"], answer: 0, exp: "Infinito perfetto passivo: amatum/amatam/amatum esse. Il participio concorda col soggetto accusativo." },
+    { q: "Come si forma l'infinito futuro passivo?", options: ["Supino in –um + iri (amatum iri)", "Participio futuro + iri", "Infinito futuro attivo + r", "Gerundivo + esse"], answer: 0, exp: "Infinito futuro passivo: amatum iri (supino invariabile + iri, inf. passivo di 'eo')." },
+    { q: "Il participio perfetto passivo nell'infinito perfetto passivo concorda con:", options: ["Il soggetto accusativo dell'infinitiva (in genere e numero)", "Il verbo reggente", "L'oggetto della reggente", "Non si concorda"], answer: 0, exp: "Es.: Dico puellam laudatam esse (non laudatum): puellam è femminile, quindi laudatam." },
+    { q: "Come si traduce 'Dicit urbem captam esse'?", options: ["Dice che la città è stata conquistata (inf. perfetto passivo, anteriorità)", "Dice che la città sarà conquistata", "Dice che la città viene conquistata", "Dice che la città era stata conquistata"], answer: 0, exp: "Captam esse = infinito perfetto passivo (captam concorda con urbem, femm. acc.): anteriorità." },
+    { q: "Come si traduce 'Putabant hostes victos esse'?", options: ["Pensavano che i nemici fossero stati sconfitti (inf. perfetto passivo)", "Pensavano che i nemici sarebbero stati sconfitti", "Pensavano che i nemici venissero sconfitti", "Pensavano che i nemici avevano sconfitto"], answer: 0, exp: "Victos esse = inf. perfetto passivo (victos concorda con hostes, masc. plur. acc.): anteriorità." },
+    { q: "Cosa indica l'infinito presente passivo nell'accusativo + infinitivo?", options: ["Contemporaneità e diatesi passiva", "Anteriorità passiva", "Posteriorità passiva", "Irrealtà passiva"], answer: 0, exp: "Inf. presente passivo = contemporaneità + passivo: Dico eum laudari = dico che lui viene lodato." },
+    { q: "Come si traduce 'Nuntiant milites vinctos iri'?", options: ["Annunciano che i soldati saranno catturati (inf. futuro passivo)", "Annunciano che i soldati sono stati catturati", "Annunciano che i soldati vengono catturati", "Annunciano che i soldati vinceranno"], answer: 0, exp: "Vinctos iri = infinito futuro passivo: posteriorità + passivo." },
+    { q: "Perché l'infinito futuro passivo usa il supino e non il participio?", options: ["Perché il participio futuro passivo (gerundivo) non si usa in questa costruzione; si usa il supino + iri", "Per eccezione", "Perché il gerundivo è solo aggettivo", "Per motivi fonetici"], answer: 0, exp: "L'infinito futuro passivo usa il supino (forma invariabile) + iri: amatum iri, non amandum esse." },
+    { q: "Come si traduce 'Credo libros emptos esse'?", options: ["Credo che i libri siano stati comprati (inf. perfetto passivo)", "Credo che i libri saranno comprati", "Credo che i libri vengano comprati", "Credo che i libri erano stati comprati"], answer: 0, exp: "Emptos esse = inf. perfetto passivo (emptos concorda con libros, masc. plur.): anteriorità." },
+    { q: "Come si distingue l'infinito presente passivo di III coniugazione (leg–i) da un genitivo?", options: ["Per il contesto sintattico: l'infinito è verbo, il genitivo è nome", "Non si distinguono", "L'infinito ha sempre –isse", "Il genitivo ha –ibus"], answer: 0, exp: "Leg–i può sembrare un genitivo ma nell'infinitiva è un verbo: il contesto (verbo reggente + accusativo soggetto) lo identifica." },
+    { q: "Quali sono i tre infiniti passivi del verbo 'laudo'?", options: ["laudari (pres.), laudatum esse (perf.), laudatum iri (fut.)", "laudare, laudavisse, laudaturum esse", "laudari, laudavisse, laudaturum esse", "laudari, laudatum esse, laudandum esse"], answer: 0, exp: "I tre infiniti passivi di laudo: presente laudari, perfetto laudatum esse, futuro laudatum iri." },
+    { q: "Come si traduce 'Sperat se laudatum iri'?", options: ["Spera di essere lodato (inf. futuro passivo, posteriorità)", "Spera di essere stato lodato", "Spera di venir lodato ora", "Spera che tu venga lodato"], answer: 0, exp: "Se laudatum iri: se riflessivo + infinito futuro passivo (posteriorità): 'spera di essere lodato (in futuro)'." },
+    { q: "Come si traduce 'Dicitur Romam a Romulo conditam esse'?", options: ["Si dice che Roma fu fondata da Romolo (inf. perfetto passivo, passivo personale)", "Si dice che Roma sarà fondata da Romolo", "Si dice che Roma viene fondata da Romolo", "Si dice che Romolo ha fondato Roma"], answer: 0, exp: "Dicitur + nominativo + infinito = costruzione passiva personale: Roma (nom.) dicitur condita esse." },
+    { q: "Nella costruzione passiva personale, il soggetto dell'infinitiva diventa:", options: ["Il soggetto nominativo della proposizione principale passiva", "L'oggetto accusativo", "Il complemento d'agente", "Il dativo"], answer: 0, exp: "Nella passiva personale: Caesar dicitur vicisse → Roma dicitur condita esse: Roma è soggetto nominativo." },
+    { q: "Come si traduce 'Fertur hanc urbem antiquissimam esse'?", options: ["Si tramanda che questa città sia antichissima (inf. presente passivo, impersonale)", "Si tramanda che questa città era antichissima", "Si tramanda che questa città sarà antichissima", "Si tramanda che questa città è stata antichissima"], answer: 0, exp: "Fertur (impersonale) + accusativo + infinito presente: contemporaneità ('sia' nel senso di 'è', valutazione attuale)." },
+    { q: "Qual è l'infinito presente passivo di 'capio' (III coniugazione mista)?", options: ["capi", "capiri", "capere", "capiari"], answer: 0, exp: "La III coniugazione mista (verbi in –io come capio) forma l'infinito presente passivo in –i: cap–i." },
+  ],
+  participio_att: [
+    { q: "Quali participi ha la forma attiva in latino?", options: ["Participio presente attivo e participio futuro attivo", "Solo il participio presente", "Participio presente, perfetto e futuro attivi", "Solo il participio futuro"], answer: 0, exp: "La forma attiva ha due participi: presente (amans, amantis) e futuro (amaturus, –a, –um)." },
+    { q: "Come si forma il participio presente attivo della I coniugazione?", options: ["Tema + –ans, –antis (am–ans, am–antis)", "Tema + –ens, –entis", "Tema + –iens, –ientis", "Tema + –urus, –a, –um"], answer: 0, exp: "I coniugazione participio presente attivo: am–ans, am–antis (III declinazione)." },
+    { q: "Come si forma il participio presente attivo della II coniugazione?", options: ["Tema + –ens, –entis (mon–ens, mon–entis)", "Tema + –ans, –antis", "Tema + –iens, –ientis", "Tema + –urus, –a, –um"], answer: 0, exp: "II coniugazione participio presente attivo: mon–ens, mon–entis." },
+    { q: "Come si forma il participio presente attivo della III coniugazione?", options: ["Tema + –ens, –entis (leg–ens, leg–entis)", "Tema + –ans, –antis", "Tema + –iens", "Tema + –urus"], answer: 0, exp: "III coniugazione participio presente attivo: leg–ens, leg–entis." },
+    { q: "Come si declina il participio presente attivo?", options: ["Come aggettivo della III declinazione (un solo uscita: –ans/–antis o –ens/–entis)", "Come aggettivo I-II declinazione (–us/–a/–um)", "Non si declina", "Come sostantivo di I declinazione"], answer: 0, exp: "Il participio presente si declina come aggettivo di III declinazione a un'uscita." },
+    { q: "Quale tempo esprime il participio presente attivo?", options: ["Contemporaneità rispetto al verbo della reggente", "Anteriorità", "Posteriorità", "Azione compiuta"], answer: 0, exp: "Il participio presente attivo indica un'azione contemporanea a quella del verbo principale." },
+    { q: "Come si forma il participio futuro attivo?", options: ["Tema del supino + –urus, –a, –um (amat–urus, –a, –um)", "Tema + –ans", "Participio perfetto + –urus", "Tema del presente + –urus"], answer: 0, exp: "Participio futuro attivo: amaturus, amatura, amaturum (si declina come aggettivo I-II declinazione)." },
+    { q: "Cosa esprime il participio futuro attivo?", options: ["Intenzione, imminenza o scopo di compiere un'azione", "Azione già avvenuta", "Azione contemporanea", "Azione passiva"], answer: 0, exp: "Il participio futuro attivo indica chi sta per fare qualcosa, ha intenzione di farlo o è sul punto di farlo." },
+    { q: "Come si usa il participio congiunto attivo?", options: ["Concordato in genere, numero e caso col soggetto o oggetto della reggente, esprime una subordinata implicita", "Come predicato verbale autonomo", "Solo con verbi di moto", "In ablativo assoluto con soggetto uguale alla reggente"], answer: 0, exp: "Participio congiunto: Caesar, haec dicens, discessit = Cesare, mentre diceva queste cose, partì." },
+    { q: "Come si traduce 'miles currens cecidit'?", options: ["Il soldato, mentre correva, cadde (participio presente congiunto)", "Il soldato che aveva corso cadde", "Il soldato che correrà cadde", "Il soldato dovendo correre cadde"], answer: 0, exp: "Currens (participio presente attivo) concordato con miles = contemporaneità: 'mentre correva'." },
+    { q: "Come si traduce 'Dux, victurus, acriter pugnavit'?", options: ["Il generale, sul punto di vincere, combatté accanitamente (participio futuro congiunto)", "Il generale, avendo vinto, combatté accanitamente", "Il generale, vincendo, combatté accanitamente", "Il generale, che doveva vincere, combatté accanitamente"], answer: 0, exp: "Victurus (participio futuro attivo) concordato con dux: intenzione/imminenza." },
+    { q: "Qual è la differenza tra participio presente e futuro attivo nella funzione attributiva?", options: ["Presente: 'che sta facendo'; Futuro: 'che sta per fare / che farà'", "Non c'è differenza", "Presente: anteriorità; Futuro: contemporaneità", "Sono sinonimi"], answer: 0, exp: "Miles pugnans = il soldato che combatte (ora); miles pugnaturus = il soldato che sta per combattere." },
+    { q: "Come si forma la perifrastica attiva?", options: ["Participio futuro attivo (–urus/–a/–um) + forme di esse", "Participio presente + esse", "Gerundivo + esse", "Participio perfetto + esse"], answer: 0, exp: "Perifrastica attiva: scripturus sum = sono sul punto di scrivere / ho intenzione di scrivere." },
+    { q: "Quale participio attivo si usa nell'ablativo assoluto?", options: ["Il participio presente attivo (con soggetto diverso dalla reggente)", "Il participio futuro attivo", "Entrambi possono comparire", "Nessuno: l'ablativo assoluto usa solo participi passivi"], answer: 0, exp: "L'ablativo assoluto usa prevalentemente il participio presente attivo o il participio perfetto passivo." },
+    { q: "Come si traduce 'Sole oriente, milites profecti sunt'?", options: ["Al sorgere del sole, i soldati partirono (ablativo assoluto con part. presente attivo)", "Dopo che il sole sorse, i soldati partirono", "Il sole, sorgendo, fece partire i soldati", "Prima che il sole sorgesse, i soldati partirono"], answer: 0, exp: "Sole oriente = ablativo assoluto con participio presente attivo: contemporaneità ('mentre il sole sorgeva')." },
+    { q: "Il participio presente attivo di 'sum' (esse) esiste?", options: ["No, sum non ha participio presente (ens è raro e filosofico)", "Sì, è 'ens, entis'", "Sì, è 'essens'", "Sì, è 'existens'"], answer: 0, exp: "Sum non ha participio presente d'uso comune: ens esiste solo in contesti filosofici (l'essere)." },
+    { q: "Come si concorda il participio futuro attivo nella perifrastica attiva?", options: ["Con il soggetto della frase in genere, numero e caso", "Non si concorda (è invariabile)", "Solo in numero", "Con l'oggetto"], answer: 0, exp: "Nella perifrastica attiva il participio futuro concorda col soggetto: puella scripta est vs puer scripturus est." },
+    { q: "Come si traduce 'Oratores, pacem petentes, intraverunt'?", options: ["Gli oratori, chiedendo la pace, entrarono (part. presente congiunto)", "Gli oratori, che avevano chiesto la pace, entrarono", "Gli oratori, che chiederanno la pace, entrarono", "Gli oratori, per chiedere la pace, entrarono"], answer: 0, exp: "Petentes (participio presente attivo plurale) concordato con oratores = contemporaneità." },
+    { q: "Come si forma il participio presente attivo della IV coniugazione?", options: ["Tema + –iens, –ientis (aud–iens, aud–ientis)", "Tema + –ens, –entis", "Tema + –ans, –antis", "Tema + –urus"], answer: 0, exp: "IV coniugazione participio presente attivo: aud–iens, aud–ientis." },
+    { q: "Come si traduce 'videns' (da video)?", options: ["Vedente / che vede / mentre vede", "Avendo visto", "Sul punto di vedere", "Da vedere"], answer: 0, exp: "Videns, videntis = participio presente attivo di video: 'che vede / mentre vede'." },
+  ],
+  participio_pass: [
+    { q: "Quale è l'unico participio con forma passiva in latino (nei tempi semplici)?", options: ["Participio perfetto passivo (–us/–a/–um)", "Participio presente passivo", "Participio futuro passivo", "Gerundivo"], answer: 0, exp: "Il participio perfetto passivo (amatus, –a, –um) è l'unico participio passivo dei tempi semplici." },
+    { q: "Come si forma il participio perfetto passivo?", options: ["Tema del supino + –us, –a, –um (amat–us, amat–a, amat–um)", "Tema del perfetto + –us", "Tema del presente + –atus", "Infinito perfetto + –us"], answer: 0, exp: "Participio perfetto passivo: amat–us, amat–a, amat–um. Si declina come aggettivo di I-II declinazione." },
+    { q: "Come si declina il participio perfetto passivo?", options: ["Come aggettivo I-II declinazione (–us/–a/–um)", "Come aggettivo III declinazione", "Come sostantivo II declinazione", "Non si declina"], answer: 0, exp: "Il participio perfetto passivo si declina come bonus, bona, bonum (aggettivo I-II declinazione)." },
+    { q: "Cosa esprime il participio perfetto passivo rispetto al verbo reggente?", options: ["Anteriorità + diatesi passiva", "Contemporaneità passiva", "Posteriorità passiva", "Azione attiva completata"], answer: 0, exp: "Il participio perfetto passivo indica un'azione passata (anteriore) e passiva: urbem captam vidit = vide la città già conquistata." },
+    { q: "Come si usa il participio perfetto passivo come participio congiunto?", options: ["Concordato in genere, numero e caso col nome cui si riferisce, esprime anteriorità passiva", "Sempre all'ablativo", "Come predicato autonomo", "Solo col soggetto"], answer: 0, exp: "Caesar, Gallia victa, Romam rediit = Cesare, dopo aver conquistato la Gallia, tornò a Roma." },
+    { q: "Come si traduce 'urbem captam vidit'?", options: ["Vide la città (già) conquistata (part. perfetto passivo attributivo)", "Vide la città da conquistare", "Vide la città mentre veniva conquistata", "Vide la città per conquistarla"], answer: 0, exp: "Captam = participio perfetto passivo concordato con urbem (femm. acc. sing.): anteriorità passiva." },
+    { q: "Come si forma il gerundivo (participio futuro passivo)?", options: ["Tema verbale + –andus/–endus/–iendus, –a, –um", "Tema + –urus, –a, –um", "Tema del supino + –us", "Tema + –ans, –antis"], answer: 0, exp: "Gerundivo: am–andus/–a/–um, mon–endus/–a/–um, leg–endus/–a/–um, aud–iendus/–a/–um." },
+    { q: "Cosa esprime il gerundivo?", options: ["Necessità o obbligo che qualcosa venga fatto (azione passiva dovuta)", "Azione futura attiva", "Azione presente passiva", "Intenzione attiva"], answer: 0, exp: "Il gerundivo (participio futuro passivo) indica 'ciò che deve essere fatto': liber legendus est." },
+    { q: "Come si traduce 'liber legendus est'?", options: ["Il libro deve essere letto (gerundivo + est = necessità)", "Il libro sarà letto", "Il libro è letto", "Il libro che viene letto"], answer: 0, exp: "Legendus est = gerundivo + forme di esse: necessità/obbligo passivo." },
+    { q: "Come si concorda il gerundivo nella perifrastica passiva?", options: ["Con il soggetto della frase in genere, numero e caso", "Non si concorda mai", "Solo in numero", "Con l'oggetto"], answer: 0, exp: "Il gerundivo concorda col soggetto: liber legendus est (masc.); epistula legenda est (femm.); bella gerenda sunt (neut. plur.)." },
+    { q: "Cosa indica il gerundivo concordato con un nome in funzione attributiva?", options: ["Il nome 'deve essere fatto' / 'è degno di essere fatto'", "Il nome 'sta per fare'", "Il nome 'ha fatto'", "Il nome 'potrebbe fare'"], answer: 0, exp: "Gerundivo attributivo: aqua bibenda = l'acqua da bere; vir laudandus = l'uomo degno di lode." },
+    { q: "Come si traduce 'Carthago delenda est'?", options: ["Cartagine deve essere distrutta (gerundivo + est)", "Cartagine sarà distrutta", "Cartagine è distrutta", "Cartagine stava per essere distrutta"], answer: 0, exp: "Famosa frase di Catone: delenda est = gerundivo di deleo: 'deve essere distrutta'." },
+    { q: "Come si usa il participio perfetto passivo nell'ablativo assoluto?", options: ["Nome/pronome + participio perfetto passivo all'ablativo, soggetto diverso dalla reggente", "Concordato col soggetto della reggente", "In accusativo", "Solo con verbi di moto"], answer: 0, exp: "Ablativo assoluto con part. perf. passivo: his rebus cognitis = 'una volta sapute queste cose' (anteriorità passiva)." },
+    { q: "Come si traduce 'pace facta, omnes gaudebant'?", options: ["Fatta la pace, tutti si rallegravano (ablativo assoluto, anteriorità passiva)", "La pace fu fatta e tutti si rallegravano", "Affinché la pace fosse fatta, tutti si rallegravano", "Mentre si faceva la pace, tutti si rallegravano"], answer: 0, exp: "Pace facta = ablativo assoluto con participio perfetto passivo: anteriorità ('dopo che la pace fu fatta')." },
+    { q: "Qual è il participio perfetto passivo di 'scribo'?", options: ["scriptus, –a, –um", "scribitus, –a, –um", "scribendus, –a, –um", "scripturus, –a, –um"], answer: 0, exp: "Participio perfetto passivo di scribo: scriptus, –a, –um." },
+    { q: "Qual è il participio perfetto passivo di 'dico'?", options: ["dictus, –a, –um", "dicitus, –a, –um", "dicendus, –a, –um", "dicturus, –a, –um"], answer: 0, exp: "Participio perfetto passivo di dico: dictus, –a, –um." },
+    { q: "Come si traduce 'milites a duce laudati gaudebant'?", options: ["I soldati, lodati dal generale, si rallegravano (part. perf. pass. congiunto)", "I soldati lodarono il generale e si rallegravano", "I soldati, che loderanno il generale, si rallegravano", "I soldati, lodando il generale, si rallegravano"], answer: 0, exp: "Laudati = participio perfetto passivo concordato con milites (masc. plur.): 'essendo stati lodati'." },
+    { q: "In che cosa differisce il gerundivo dal participio perfetto passivo?", options: ["Gerundivo: necessità futura passiva (–andus); Participio perf. pass.: azione già avvenuta passiva (–us)", "Sono sinonimi", "Gerundivo è attivo, participio è passivo", "Non c'è differenza morfologica"], answer: 0, exp: "Gerundivo (amandus) = deve essere amato; participio perfetto passivo (amatus) = è stato amato." },
+    { q: "Come si traduce 'vir laudandus'?", options: ["L'uomo che merita di essere lodato / degno di lode (gerundivo attributivo)", "L'uomo che è stato lodato", "L'uomo che loderà", "L'uomo che loda"], answer: 0, exp: "Gerundivo attributivo: laudandus = 'che deve/merita di essere lodato'." },
+    { q: "Come si distingue morfologicamente il participio perfetto passivo dal gerundivo?", options: ["Part. perf. pass.: tema del supino + –us/–a/–um; gerundivo: tema verbale + –andus/–endus", "Sono morfologicamente identici", "Il gerundivo termina in –us senza –and–", "Il participio termina in –andus"], answer: 0, exp: "Amat–us (participio, tema del supino) vs am–andus (gerundivo, tema del presente + –andus)." },
+    { q: "Come si traduce 'epistula scripta a Cicerone missa est'?", options: ["La lettera, scritta da Cicerone, fu inviata (part. perf. pass. congiunto + perfetto passivo)", "La lettera scriverà a Cicerone", "La lettera, da scrivere a Cicerone, fu inviata", "La lettera che scrive Cicerone fu inviata"], answer: 0, exp: "Scripta = participio perfetto passivo concordato con epistula (femm.): 'scritta'. Missa est = perfetto passivo." },
+  ],
+  deponenti: [
+    { q: "Cosa sono i verbi deponenti?", options: ["Verbi con forma passiva ma significato attivo", "Verbi con forma attiva ma significato passivo", "Verbi irregolari senza diatesi", "Verbi che hanno solo il presente"], answer: 0, exp: "I deponenti hanno forme passive ma significato attivo: loquor = parlo (non 'sono parlato')." },
+    { q: "Come si riconosce un verbo deponente nel vocabolario?", options: ["Il lemma è alla I persona singolare del presente passivo (loquor, loqui, locutus sum)", "Il lemma termina in –o come i verbi attivi", "Ha due paradigmi, uno attivo e uno passivo", "Non ha infinito"], answer: 0, exp: "I deponenti si trovano nel dizionario con la I pers. sing. del presente passivo: loquor, loqueris, loqui, locutus sum." },
+    { q: "Quale verbo è un deponente della I coniugazione?", options: ["miror, mirari, miratus sum", "amo, amare, amavi, amatum", "moneo, monere", "lego, legere"], answer: 0, exp: "Miror, mirari, miratus sum = 'meravigliarsi': deponente di I coniugazione." },
+    { q: "Quale verbo è un deponente della II coniugazione?", options: ["vereor, vereri, veritus sum", "moneo, monere", "loquor, loqui", "sequor, sequi"], answer: 0, exp: "Vereor, vereri, veritus sum = 'temere, rispettare': deponente di II coniugazione." },
+    { q: "Quale verbo è un deponente della III coniugazione?", options: ["loquor, loqui, locutus sum", "miror, mirari", "vereor, vereri", "patior, pati"], answer: 0, exp: "Loquor, loqui, locutus sum = 'parlare': deponente di III coniugazione." },
+    { q: "Quale verbo è un deponente della IV coniugazione?", options: ["mentior, mentiri, mentitus sum", "loquor, loqui", "miror, mirari", "sequor, sequi"], answer: 0, exp: "Mentior, mentiri, mentitus sum = 'mentire': deponente di IV coniugazione." },
+    { q: "Come si traduce 'loquor'?", options: ["Io parlo (forma passiva, significato attivo)", "Io sono parlato", "Io parlerò", "Io parlai"], answer: 0, exp: "Loquor = I persona singolare del presente: 'io parlo'. Forma passiva, senso attivo." },
+    { q: "Come si forma il presente di un deponente di I coniugazione (miror)?", options: ["miror, miraris, miratur, miramur, miramini, mirantur", "miro, miras, mirat", "miror, miraris, miratur (solo singolare)", "miri, miris, mirit"], answer: 0, exp: "Deponente I coniugazione, presente: mir–or, mir–aris, mir–atur, mir–amur, mir–amini, mir–antur." },
+    { q: "Quale participio hanno i verbi deponenti con valore attivo?", options: ["Participio presente attivo (loquens) e participio futuro attivo (locuturus)", "Solo il participio perfetto", "Solo il participio futuro", "Nessun participio"], answer: 0, exp: "I deponenti hanno il participio presente attivo (loquens = 'parlante') e il participio futuro attivo (locuturus = 'sul punto di parlare')." },
+    { q: "Qual è il participio perfetto di un verbo deponente? Ha significato attivo o passivo?", options: ["Ha forma passiva MA significato attivo: locutus = 'avendo parlato' (non 'essendo stato parlato')", "Ha significato passivo come i verbi normali", "Non esiste il participio perfetto nei deponenti", "Ha significato neutro"], answer: 0, exp: "Es.: locutus, –a, –um = 'che ha parlato / avendo parlato' (attivo), non 'essendo stato parlato'." },
+    { q: "Come si traduce 'locutus est'?", options: ["Egli ha parlato / parlò (perfetto del deponente loquor, significato attivo)", "Egli è stato parlato", "Egli stava parlando", "Egli parlerà"], answer: 0, exp: "Locutus est = perfetto del deponente loquor: participio perfetto + est, ma significato attivo: 'ha parlato'." },
+    { q: "Cosa si intende per verbi 'semideponenti'?", options: ["Verbi attivi al presente, imperfetto e futuro, ma deponenti al perfetto e piuccheperfetto", "Verbi con un solo paradigma", "Verbi che hanno metà forme deponenti e metà attive in modo casuale", "Verbi senza presente"], answer: 0, exp: "Semideponenti: audeo (oso), soleo (sono solito), fido (mi fido): attivi all'infectum, deponenti al perfectum." },
+    { q: "Quale verbo comune è semideponente?", options: ["audeo, audes, ausus sum", "audio, audire", "audior, audiri", "audens, audentis"], answer: 0, exp: "Audeo, audes, ausus sum = 'osare': forma attiva al presente, deponente al perfetto (ausus sum = ho osato)." },
+    { q: "Come si traduce 'sequimur'?", options: ["Noi seguiamo (deponente sequor, I pers. plurale presente)", "Noi siamo seguiti", "Noi seguivamo", "Noi seguiremo"], answer: 0, exp: "Sequimur = I pers. plurale del presente del deponente sequor (seguire): 'noi seguiamo'." },
+    { q: "Il gerundio e il gerundivo dei verbi deponenti hanno forma attiva o passiva?", options: ["Forma passiva come tutti i deponenti: loquendi, loquendum, loquendus", "Forma attiva", "Non esistono", "Solo il gerundio esiste"], answer: 0, exp: "Gerundio e gerundivo dei deponenti hanno forma passiva: loquendi, loquendo, loquendum (gerundio); loquendus (gerundivo)." },
+    { q: "Come si traduce 'miratus sum'?", options: ["Io mi sono meravigliato (perfetto del deponente miror, significato attivo)", "Io sono stato meravigliato", "Io mi meraviglio", "Io mi meraviglierò"], answer: 0, exp: "Miratus sum = perfetto del deponente miror: 'mi sono meravigliato' (attivo, non passivo)." },
+    { q: "Come si forma l'imperfetto di un deponente di III coniugazione (loquor)?", options: ["loqu–ebar, loqu–ebaris, loqu–ebatur…", "loqu–abam, loqu–abas", "loqu–ibam, loqu–ibas", "loqu–bam, loqu–bas"], answer: 0, exp: "Deponente III coniugazione imperfetto: loqu–ebar, loqu–ebaris, loqu–ebatur, loqu–ebamur, loqu–ebamini, loqu–ebantur." },
+    { q: "Quali sono i quattro participi possibili di un verbo deponente?", options: ["Presente attivo (loquens), perfetto 'attivo' (locutus), futuro attivo (locuturus), gerundivo passivo (loquendus)", "Solo presente e perfetto", "Solo futuro e perfetto", "Solo gerundivo e presente"], answer: 0, exp: "I deponenti hanno: participio presente (loquens, attivo), perfetto (locutus, senso attivo), futuro (locuturus, attivo), gerundivo (loquendus, passivo)." },
+    { q: "Come si traduce 'Caesar, locutus de pace, discessit'?", options: ["Cesare, dopo aver parlato della pace, se ne andò (part. perf. deponente, anteriorità attiva)", "Cesare, essendo stato parlato della pace, se ne andò", "Cesare, mentre parla della pace, se ne va", "Cesare, per parlare della pace, se ne andò"], answer: 0, exp: "Locutus = participio perfetto del deponente loquor: senso attivo, anteriorità. Congiunto col soggetto Caesar." },
+    { q: "Come si traduce 'profectus est'?", options: ["È partito (perfetto del deponente proficiscor, significato attivo)", "È stato inviato", "Sta partendo", "Partirà"], answer: 0, exp: "Proficiscor, proficisci, profectus sum = 'partire': profectus est = 'è partito' (attivo, non passivo)." },
+  ],
+  gerundio: [
+    { q: "Cos'è il gerundio in latino?", options: ["Un nome verbale neutro della II declinazione usato come complemento", "Un aggettivo verbale", "Una forma del congiuntivo", "Un avverbio"], answer: 0, exp: "Il gerundio è un sostantivo verbale neutro di II declinazione usato nei casi obliqui." },
+    { q: "Come si forma il gerundio della I coniugazione?", options: ["Tema + –andi, –ando, –andum, –ando", "Tema + –endi", "Tema + –iendi", "Tema + –undi"], answer: 0, exp: "Gerundio I coniugazione: am–andi (gen.), am–ando (dat./abl.), am–andum (acc.), am–ando (abl.)." },
+    { q: "Quale caso del gerundio non esiste?", options: ["Nominativo", "Genitivo", "Accusativo", "Ablativo"], answer: 0, exp: "Il gerundio non ha il nominativo: al suo posto si usa l'infinito." },
+    { q: "Come si traduce il gerundio al genitivo?", options: ["'del + infinito' (es. ars amandi = l'arte dell'amare)", "'per + infinito'", "'con + infinito'", "'di + infinito' (complemento)"], answer: 0, exp: "Genitivo del gerundio: ars amandi = l'arte dell'amare (complemento di specificazione)." },
+    { q: "Come si usa il gerundio all'accusativo?", options: ["Con 'ad' per esprimere scopo (ad amandum = per amare)", "Come oggetto diretto", "Con 'in' per stato in luogo", "Come soggetto"], answer: 0, exp: "Accusativo del gerundio con ad esprime lo scopo: ad amandum = per amare." },
+    { q: "Come si usa il gerundio all'ablativo?", options: ["Complemento di mezzo, modo o separazione (amando = amando, col fare)", "Solo col mezzo", "Con preposizioni come 'ad'", "Solo con 'in'"], answer: 0, exp: "Ablativo del gerundio indica mezzo, modo, causa (scribendo discimus = imparando a scrivere)." },
+    { q: "Qual è la differenza tra gerundio e gerundivo?", options: ["Gerundio è nome verbale; gerundivo è aggettivo verbale (participio futuro passivo)", "Sono sinonimi", "Il gerundivo è attivo", "Il gerundio ha tutti i casi"], answer: 0, exp: "Gerundio = sostantivo; gerundivo = aggettivo verbale che si concorda con un nome." },
+    { q: "Quando si preferisce il gerundivo al gerundio?", options: ["Quando il verbo reggente ha un oggetto (gerundivo concorda con l'oggetto)", "Sempre", "Mai", "Solo con verbi passivi"], answer: 0, exp: "In presenza di un oggetto, si preferisce il gerundivo concordato: legendi libri (non legendum librum)." },
+    { q: "Come si traduce 'ad legendum' (gerundio)?", options: ["Per leggere (scopo)", "Nel leggere", "Del leggere", "Dal leggere"], answer: 0, exp: "Ad + gerundio accusativo = scopo: 'per leggere'." },
+    { q: "Come si forma il gerundio della III coniugazione?", options: ["Tema + –endi, –endo, –endum, –endo", "Tema + –andi", "Tema + –iendi", "Tema + –undi"], answer: 0, exp: "Gerundio III coniugazione: leg–endi (gen.), leg–endo (dat./abl.), leg–endum (acc.)." },
+    { q: "Come si traduce 'discendi causa'?", options: ["A scopo di apprendere / per apprendere", "Dell'apprendimento", "Nell'apprendimento", "Dall'apprendimento"], answer: 0, exp: "Genitivo del gerundio + causa = scopo: 'a scopo di apprendere'." },
+    { q: "Il gerundio ha forme per il passivo?", options: ["No, solo il gerundivo ha valore passivo", "Sì, ha forme passive", "Solo all'ablativo", "Solo al genitivo"], answer: 0, exp: "Il gerundio è solo attivo; il gerundivo esprime il valore passivo." },
+    { q: "Quale preposizione si usa più frequentemente con il gerundio per esprimere scopo?", options: ["ad + accusativo", "in + ablativo", "de + ablativo", "cum + ablativo"], answer: 0, exp: "Ad + accusativo del gerundio = finalità (ad scribendum = per scrivere)." },
+    { q: "Come si traduce 'scribendo meliores fimus'?", options: ["Scrivendo diventiamo migliori", "Per scrivere diventiamo migliori", "Dello scrivere diventiamo migliori", "Avendo scritto diventiamo migliori"], answer: 0, exp: "Ablativo del gerundio: scribendo = 'scrivendo' (mezzo o modo)." },
+    { q: "Qual è il dativo del gerundio di 'legere'?", options: ["legendo", "legendi", "legendum", "lectu"], answer: 0, exp: "Il dativo e ablativo del gerundio di legere: legendo." },
+    { q: "Come si usa il genitivo del gerundio con 'gratia'?", options: ["Genitivo gerundio + gratia = scopo (legendi gratia = allo scopo di leggere)", "Dativo + gratia", "Ablativo + gratia", "Accusativo + gratia"], answer: 0, exp: "Genitivo gerundio + gratia (o causa) esprime lo scopo." },
+    { q: "In 'tempus est eundi', 'eundi' è:", options: ["Genitivo del gerundio di 'ire' (andare)", "Dativo del gerundio", "Ablativo del gerundio", "Accusativo del gerundio"], answer: 0, exp: "Eundi = genitivo gerundio di eo, is, ire: 'è tempo di andare'." },
+    { q: "Come si forma il gerundio della II coniugazione?", options: ["Tema + –endi, –endo, –endum, –endo", "Tema + –andi", "Tema + –iendi", "Tema + –undi"], answer: 0, exp: "Gerundio II coniugazione: mon–endi, mon–endo, mon–endum." },
+    { q: "Come si traduce 'ars bene vivendi'?", options: ["L'arte del vivere bene", "L'arte per vivere bene", "L'arte che vive bene", "L'arte vivendo bene"], answer: 0, exp: "Genitivo del gerundio con aggettivo: ars bene vivendi = l'arte del vivere bene." },
+    { q: "Il gerundio latino corrisponde a quale forma italiana?", options: ["L'infinito sostantivato o il gerundio italiano", "Il participio italiano", "Il congiuntivo italiano", "Il futuro italiano"], answer: 0, exp: "Il gerundio latino si traduce con infinito sostantivato ('l'amare') o gerundio ('amando')." },
+  ],
+  finale: [
+    { q: "Come si introduce la proposizione finale affermativa?", options: ["ut + congiuntivo", "ne + congiuntivo", "cum + congiuntivo", "qui + indicativo"], answer: 0, exp: "La finale affermativa si introduce con ut + congiuntivo (presente o imperfetto)." },
+    { q: "Come si introduce la proposizione finale negativa?", options: ["ne + congiuntivo", "ut non + congiuntivo", "ut + congiuntivo", "non ut + congiuntivo"], answer: 0, exp: "La finale negativa usa ne + congiuntivo (ne venias = affinché tu non venga)." },
+    { q: "Quale tempo del congiuntivo si usa nella finale con reggente al presente?", options: ["Congiuntivo presente", "Congiuntivo imperfetto", "Congiuntivo perfetto", "Congiuntivo piuccheperfetto"], answer: 0, exp: "Reggente al presente (o futuro) → finale al congiuntivo presente." },
+    { q: "Quale tempo del congiuntivo si usa nella finale con reggente al passato?", options: ["Congiuntivo imperfetto", "Congiuntivo presente", "Congiuntivo perfetto", "Congiuntivo piuccheperfetto"], answer: 0, exp: "Reggente al passato → finale al congiuntivo imperfetto." },
+    { q: "Come si traduce 'Venit ut disceret'?", options: ["Venne affinché imparasse / per imparare", "Venne come avesse imparato", "Venne sebbene imparasse", "Venne quando imparò"], answer: 0, exp: "Ut + congiuntivo imperfetto = finale con reggente al passato: 'affinché imparasse'." },
+    { q: "Quale altra costruzione può esprimere lo scopo in latino?", options: ["ad + gerundio/gerundivo, causa/gratia + genitivo gerundio", "de + ablativo", "cum + congiuntivo", "dum + indicativo"], answer: 0, exp: "Anche ad + gerundio/gerundivo o genitivo del gerundio + gratia/causa esprimono lo scopo." },
+    { q: "Come si traduce 'Legit ne erraret'?", options: ["Lesse affinché non sbagliasse", "Lesse sebbene non sbagliasse", "Lesse quando non sbagliò", "Lesse perché non sbagliò"], answer: 0, exp: "Ne + congiuntivo imperfetto = finale negativa con reggente al passato." },
+    { q: "La finale con 'quo' si usa quando:", options: ["La finale contiene un comparativo", "La reggente è negativa", "Si vuole evitare l'uso di ut", "Il congiuntivo è al perfetto"], answer: 0, exp: "Quo + congiuntivo si usa al posto di ut quando la finale contiene un comparativo." },
+    { q: "Come si traduce 'Festinavit quo celerius perveniret'?", options: ["Si affrettò affinché giungesse più velocemente", "Si affrettò sebbene giungesse più velocemente", "Si affrettò quando giunse più velocemente", "Si affrettò come se giungesse più velocemente"], answer: 0, exp: "Quo + comparativo + congiuntivo = finale con comparativo." },
+    { q: "Quale pronome relativo può introdurre una finale?", options: ["qui, quae, quod + congiuntivo", "qui + indicativo", "quod + indicativo", "ubi + congiuntivo"], answer: 0, exp: "Il pronome relativo + congiuntivo può avere valore finale (finale relativa)." },
+    { q: "Come si traduce 'Misit legatos qui pacem peterent'?", options: ["Inviò ambasciatori che chiedessero la pace (= per chiedere la pace)", "Inviò ambasciatori che avevano chiesto la pace", "Inviò ambasciatori sebbene chiedessero la pace", "Inviò ambasciatori quando chiedevano la pace"], answer: 0, exp: "Finale relativa: qui + congiuntivo = 'per chiedere la pace'." },
+    { q: "La proposizione finale esprime:", options: ["Lo scopo o l'intenzione", "La causa", "La concessione", "Il tempo"], answer: 0, exp: "La finale indica lo scopo o l'intenzione dell'azione della reggente." },
+    { q: "Con quale modo verbale si costruisce sempre la finale?", options: ["Congiuntivo", "Indicativo", "Infinito", "Participio"], answer: 0, exp: "La finale si costruisce sempre con il congiuntivo." },
+    { q: "Come si traduce 'Discit ut sapiens fiat'?", options: ["Studia affinché diventi saggio", "Studia come se diventasse saggio", "Studia sebbene diventi saggio", "Studia quando diventa saggio"], answer: 0, exp: "Ut + congiuntivo presente = finale con reggente al presente." },
+    { q: "Quale costruzione esprime finalità con verbi di movimento?", options: ["Supino in –um + verbo di moto", "Gerundio al genitivo", "Infinito presente", "Participio futuro"], answer: 0, exp: "Il supino in –um (accusativo) con verbi di moto esprime scopo (lusum eo = vado a giocare)." },
+    { q: "Come si traduce 'Datur tempus ne laboremus'?", options: ["Viene dato del tempo affinché non lavoriamo", "Viene dato del tempo sebbene non lavoriamo", "Viene dato del tempo quando non lavoriamo", "Viene dato del tempo come se non lavorassimo"], answer: 0, exp: "Ne + congiuntivo presente = finale negativa con reggente al presente." },
+    { q: "In quale caso speciale si usa 'ne quis' nella finale?", options: ["Quando si vuole dire 'affinché nessuno'", "Per indicare il soggetto", "Per la reggente negativa", "Con verbi di timore"], answer: 0, exp: "Ne quis = affinché nessuno (ne + pronome indefinito)." },
+    { q: "Come si distingue la finale causale dalla causale?", options: ["La finale usa ut/ne + congiuntivo presente/imperfetto; la causale usa quod/quia + indicativo o congiuntivo", "Non c'è differenza", "La causale usa ut", "La finale usa quod"], answer: 0, exp: "Finale: ut/ne + cong.; causale: quod/quia/quoniam + ind. o cong." },
+    { q: "Come si usa il participio futuro per esprimere finalità?", options: ["Participio futuro attivo concordato col soggetto (es. venturus = venendo con intenzione di)", "Participio futuro passivo", "Non si usa per la finalità", "Solo con verbi di moto"], answer: 0, exp: "Il participio futuro attivo (–urus) esprime intenzione o scopo." },
+    { q: "Come si traduce 'Veni ad te visendum'?", options: ["Venni per vederti (ad + gerundivo)", "Venni vedendoti", "Venni dopo averti visto", "Venni sebbene ti vedessi"], answer: 0, exp: "Ad + gerundivo (visendum = da vedere) con te come oggetto esprime la finalità." },
+  ],
+  infinitiva: [
+    { q: "Cos'è la proposizione oggettiva (o infinitiva)?", options: ["Una subordinata che fa da complemento oggetto della reggente", "Una subordinata temporale introdotta da 'cum'", "Una proposizione indipendente con valore esortativo", "Una subordinata relativa introdotta da 'qui'"], answer: 0, exp: "La proposizione oggettiva svolge la funzione di complemento oggetto: risponde alla domanda 'che cosa?' posta al verbo reggente." },
+    { q: "Qual è la struttura dell'accusativo + infinitivo?", options: ["Soggetto dell'infinitiva all'accusativo + infinito del verbo subordinato", "Soggetto al nominativo + infinito", "Soggetto al dativo + infinito", "Soggetto all'ablativo + infinito"], answer: 0, exp: "Nell'accusativo + infinitivo, il soggetto della subordinata è all'accusativo e il verbo è all'infinito: Dico Marcum venire." },
+    { q: "Quale classe di verbi introduce l'oggettiva con l'accusativo + infinitivo?", options: ["Verbi di dire, pensare, credere, sapere, sentire (verba dicendi et sentiendi)", "Verbi di volere e desiderare", "Verbi di timore", "Verbi di ordine e preghiera"], answer: 0, exp: "I verba dicendi et sentiendi (dico, puto, credo, scio, audio, video…) reggono l'accusativo + infinitivo." },
+    { q: "In 'Caesar dicit milites pugnare', qual è il soggetto dell'infinitiva?", options: ["milites (accusativo)", "Caesar (nominativo)", "pugnare (infinito)", "Non c'è soggetto"], answer: 0, exp: "Milites è all'accusativo: è il soggetto dell'infinitiva. Caesar è il soggetto della reggente." },
+    { q: "Quale infinito si usa nell'accusativo + infinitivo per indicare un'azione contemporanea alla reggente?", options: ["Infinito presente", "Infinito perfetto", "Infinito futuro", "Infinito imperfetto"], answer: 0, exp: "L'infinito presente esprime un'azione contemporanea al verbo reggente: Dico eum venire = dico che (lui) viene." },
+    { q: "Quale infinito si usa nell'accusativo + infinitivo per indicare un'azione anteriore alla reggente?", options: ["Infinito perfetto", "Infinito presente", "Infinito futuro", "Infinito passivo"], answer: 0, exp: "L'infinito perfetto indica anteriorità: Dico eum venisse = dico che (lui) è venuto / venne." },
+    { q: "Quale infinito si usa nell'accusativo + infinitivo per indicare un'azione posteriore alla reggente?", options: ["Infinito futuro", "Infinito presente", "Infinito perfetto", "Infinito passivo presente"], answer: 0, exp: "L'infinito futuro indica posteriorità: Dico eum venturum esse = dico che (lui) verrà." },
+    { q: "Come si forma l'infinito futuro attivo?", options: ["Participio futuro attivo (–urus/–a/–um) + esse", "Tema del perfetto + –isse", "Infinito presente + –urus", "Supino + esse"], answer: 0, exp: "Infinito futuro attivo: scripturum esse, scripturam esse ecc. Il participio concorda col soggetto accusativo." },
+    { q: "In 'Puto Iuliam venturam esse', perché si dice 'venturam' e non 'venturum'?", options: ["Perché Iulia è femminile: il participio futuro concorda col soggetto accusativo", "Perché è un errore", "Perché l'infinito futuro è invariabile", "Perché dipende dal verbo reggente"], answer: 0, exp: "Il participio futuro nell'infinito futuro concorda in genere e numero col soggetto all'accusativo: Iuliam (f.) → venturam." },
+    { q: "Come si traduce 'Cicero narrat Romam a Romulo conditam esse'?", options: ["Cicerone racconta che Roma fu fondata da Romolo (inf. perfetto passivo)", "Cicerone racconta che Roma sarà fondata da Romolo", "Cicerone racconta che Roma è fondata da Romolo ora", "Cicerone ordina che Roma sia fondata"], answer: 0, exp: "Conditam esse = infinito perfetto passivo (Romam acc., conditam concorda al femminile): anteriorità." },
+    { q: "Se il soggetto dell'infinitiva coincide con quello della reggente, come si esprime in latino?", options: ["Con il pronome riflessivo 'se' all'accusativo", "Con il pronome 'eum/eam'", "Non si esprime affatto", "Con il nominativo"], answer: 0, exp: "Quando il soggetto è lo stesso della reggente si usa 'se': Dicit se venire = dice che lui stesso viene." },
+    { q: "Quale costruzione usano i verbi di volontà come 'volo', 'nolo', 'malo' con soggetto diverso?", options: ["Accusativo + infinitivo oppure ut/ne + congiuntivo", "Solo ut + congiuntivo", "Solo accusativo + infinitivo", "Dativo + infinitivo"], answer: 0, exp: "Volo, nolo, malo possono reggere sia acc. + inf. che ut/ne + congiuntivo quando il soggetto è diverso." },
+    { q: "Quale costruzione usa 'iubeo' (ordino) per l'oggettiva?", options: ["Accusativo + infinitivo (iubeo aliquem facere)", "ut + congiuntivo", "Dativo + ut + congiuntivo", "quod + indicativo"], answer: 0, exp: "Iubeo regge accusativo + infinitivo: Iubeo milites discedere = ordino ai soldati di andarsene." },
+    { q: "Quale costruzione usa 'impero' (comando) per l'oggettiva?", options: ["Dativo della persona + ut/ne + congiuntivo", "Accusativo + infinitivo", "Accusativo + ut + congiuntivo", "Solo l'infinitivo"], answer: 0, exp: "Impero regge il dativo + ut/ne + congiuntivo: Impero militibus ut discedant (a differenza di iubeo)." },
+    { q: "Come si traduce 'Timeo ne hostes veniant'?", options: ["Temo che i nemici vengano (timore che l'evento accada)", "Temo che i nemici non vengano", "Voglio che i nemici vengano", "Ordino che i nemici vengano"], answer: 0, exp: "Con i verbi di timore: timeo ne + congiuntivo = temo che (l'evento temuto si realizzi)." },
+    { q: "Come si traduce 'Timeo ut amici veniant'?", options: ["Temo che gli amici non vengano (timore che l'evento desiderato non accada)", "Temo che gli amici vengano", "Spero che gli amici vengano", "Ordino che gli amici vengano"], answer: 0, exp: "Timeo ut + congiuntivo = temo che non (la cosa desiderata non avvenga): 'temo che gli amici non vengano'." },
+    { q: "Come si traduce 'Scio Caesarem vicisse'?", options: ["So che Cesare ha vinto (infinito perfetto = anteriorità)", "So che Cesare vincerà", "So che Cesare vince ora", "So che Cesare aveva vinto"], answer: 0, exp: "Vicisse = infinito perfetto attivo: anteriorità rispetto a 'scio'. 'So che Cesare ha vinto / vinse'." },
+    { q: "Come si traduce 'Putabam te esse bonum'?", options: ["Pensavo che tu fossi buono (inf. presente = contemporaneità al passato)", "Pensavo che tu saresti stato buono", "Pensavo che tu eri stato buono", "Pensavo di essere buono io"], answer: 0, exp: "Infinito presente dopo reggente al passato = contemporaneità: 'pensavo che tu fossi buono' (in quel momento)." },
+    { q: "Quale verbo tra i seguenti NON regge l'accusativo + infinitivo?", options: ["impero (che regge dativo + ut + congiuntivo)", "dico", "puto", "audio"], answer: 0, exp: "Impero vuole il dativo della persona + ut + congiuntivo, non l'accusativo + infinitivo (a differenza di iubeo)." },
+    { q: "Come si analizza 'Credo Marcum cras venturum esse'?", options: ["Marcum = soggetto acc.; venturum esse = inf. futuro attivo (posteriorità); cras = avverbio", "Marcum = oggetto della reggente; venturum = participio autonomo", "Marcum = dativo; venturum = gerundivo", "venturum esse = infinito perfetto passivo"], answer: 0, exp: "Marcum (acc., soggetto infinitiva) + venturum esse (inf. futuro, posteriorità: 'che verrà domani'). Il participio venturum concorda con Marcum (masc. sing. acc.)." },
+  ],
+  relativa: [
+    { q: "Come si introduce la proposizione relativa in latino?", options: ["Con il pronome relativo qui, quae, quod", "Con la congiunzione ut", "Con la congiunzione cum", "Con il pronome interrogativo quis"], answer: 0, exp: "La proposizione relativa è introdotta dal pronome relativo qui, quae, quod (il quale, la quale, il quale)." },
+    { q: "Con quale elemento della frase concorda il pronome relativo?", options: ["Con l'antecedente in genere e numero; il caso dipende dalla funzione nella relativa", "Con il verbo reggente", "Con il soggetto della reggente sempre", "Non concorda con nulla"], answer: 0, exp: "Il pronome relativo concorda con l'antecedente in genere e numero, ma il suo caso è determinato dalla funzione che svolge nella proposizione relativa." },
+    { q: "Qual è il nominativo singolare maschile del pronome relativo?", options: ["qui", "quem", "cui", "quo"], answer: 0, exp: "Nominativo singolare maschile: qui (il quale)." },
+    { q: "Qual è il nominativo singolare femminile del pronome relativo?", options: ["quae", "qua", "quam", "cui"], answer: 0, exp: "Nominativo singolare femminile: quae (la quale)." },
+    { q: "Qual è il nominativo singolare neutro del pronome relativo?", options: ["quod", "qui", "quae", "quid"], answer: 0, exp: "Nominativo singolare neutro: quod (il quale / ciò che)." },
+    { q: "Qual è l'accusativo singolare maschile del pronome relativo?", options: ["quem", "qui", "quo", "cui"], answer: 0, exp: "Accusativo singolare maschile: quem (il quale, come complemento oggetto)." },
+    { q: "Qual è il dativo singolare del pronome relativo (maschile e neutro)?", options: ["cui", "quo", "quem", "quibus"], answer: 0, exp: "Dativo singolare maschile e neutro: cui (al quale)." },
+    { q: "Qual è il genitivo singolare del pronome relativo (tutti i generi)?", options: ["cuius", "cui", "quem", "quo"], answer: 0, exp: "Genitivo singolare (m., f., n.): cuius (del quale, della quale)." },
+    { q: "Qual è l'ablativo singolare maschile e neutro del pronome relativo?", options: ["quo", "cui", "quem", "quibus"], answer: 0, exp: "Ablativo singolare maschile e neutro: quo (dal quale, con il quale ecc.)." },
+    { q: "Quali sono le forme del nominativo plurale del pronome relativo?", options: ["qui (m.), quae (f.), quae (n.)", "quos (m.), quas (f.), quae (n.)", "quibus (m.), quibus (f.), quae (n.)", "qui (m.), quae (f.), quod (n.)"], answer: 0, exp: "Nominativo plurale: qui (masch.), quae (femm.), quae (neutro)." },
+    { q: "Qual è il dativo/ablativo plurale del pronome relativo?", options: ["quibus", "quos", "quas", "quorum"], answer: 0, exp: "Dativo e ablativo plurale (tutti i generi): quibus." },
+    { q: "In 'Miles quem vidi fortis erat', qual è la funzione di 'quem'?", options: ["Complemento oggetto della relativa (accusativo)", "Soggetto della relativa", "Complemento di termine", "Soggetto della reggente"], answer: 0, exp: "Quem è accusativo: svolge la funzione di complemento oggetto di 'vidi' nella relativa. Concorda con miles (masch. sing.)." },
+    { q: "In 'Puella quam amo pulchra est', con chi concorda 'quam'?", options: ["Con puella (femminile singolare)", "Con il verbo amo", "Con pulchra", "Con est"], answer: 0, exp: "Quam concorda con puella (antecedente, femm. sing.). Il caso accusativo dipende dalla funzione in 'quam amo' (oggetto di amo)." },
+    { q: "Con quale modo si costruisce la relativa propria (descrittiva)?", options: ["Indicativo", "Congiuntivo", "Infinito", "Participio"], answer: 0, exp: "La relativa propria o descrittiva si costruisce con l'indicativo: descrive un fatto reale sull'antecedente." },
+    { q: "Con quale modo si costruisce la relativa impropria (con valore finale, causale, consecutivo ecc.)?", options: ["Congiuntivo", "Indicativo", "Infinito", "Participio"], answer: 0, exp: "La relativa impropria usa il congiuntivo e acquista sfumatura finale, causale, consecutiva o concessiva." },
+    { q: "Come si traduce 'Misit legatos qui pacem peterent'?", options: ["Inviò ambasciatori che chiedessero la pace (relativa finale, cong.)", "Inviò ambasciatori che avevano chiesto la pace", "Inviò ambasciatori sebbene chiedessero la pace", "Inviò ambasciatori quando chiedevano la pace"], answer: 0, exp: "Qui peterent = relativa impropria con valore finale (congiuntivo): 'allo scopo di chiedere la pace'." },
+    { q: "Come si traduce 'Is qui mentiri solet non creditur'?", options: ["Colui che è solito mentire non viene creduto (relativa propria, indicativo)", "Colui che mentirebbe non viene creduto", "Affinché colui che mente non venga creduto", "Poiché mente, non viene creduto"], answer: 0, exp: "Qui solet = relativa propria con indicativo: descrive una caratteristica reale dell'antecedente." },
+    { q: "Cosa si intende per 'attrazione del relativo'?", options: ["Il pronome relativo assume il caso dell'antecedente invece del caso richiesto dalla relativa", "Il relativo attrae il verbo al congiuntivo", "L'antecedente si sposta dentro la relativa", "Il relativo diventa un pronome dimostrativo"], answer: 0, exp: "Nell'attrazione del relativo: 'urbem quam condidit' può diventare 'urbis quam condidit' (quam attratto al genitivo dell'antecedente)." },
+    { q: "Cosa si intende per 'nesso del relativo'?", options: ["Il pronome relativo all'inizio di frase con funzione di pronome dimostrativo coordinante (= et is/ea/id)", "Un relativo usato come interrogativo", "Un relativo senza antecedente", "Un relativo attratto nel caso dell'antecedente"], answer: 0, exp: "Il nesso del relativo: qui/quae/quod a inizio frase = 'e questo/a', 'ma egli/ella': Quod ubi audivit = E quando udì ciò." },
+    { q: "Come si traduce 'Omnes qui aderant gaudebant'?", options: ["Tutti coloro che erano presenti si rallegravano (relativa propria, indicativo)", "Tutti coloro che fossero presenti si rallegravano", "Tutti coloro che saranno presenti si rallegrano", "Tutti coloro che erano presenti dovevano rallegrarsi"], answer: 0, exp: "Qui aderant = relativa propria con indicativo imperfetto: fatto reale nel passato." },
+  ],
+  cum: [
+    { q: "Cos'è il cum narrativo?", options: ["Una congiunzione temporale-causale-avversativa con il congiuntivo", "Una preposizione con l'ablativo", "Una congiunzione con l'indicativo", "Un costrutto participiale"], answer: 0, exp: "Il cum narrativo introduce una subordinata temporale con sfumatura causale o avversativa, col congiuntivo." },
+    { q: "Con quale modo si costruisce il cum narrativo?", options: ["Congiuntivo", "Indicativo", "Infinito", "Participio"], answer: 0, exp: "Il cum narrativo si costruisce sempre con il congiuntivo." },
+    { q: "Quale tempo del congiuntivo si usa nel cum narrativo con reggente al passato per contemporaneità?", options: ["Congiuntivo imperfetto", "Congiuntivo presente", "Congiuntivo perfetto", "Congiuntivo piuccheperfetto"], answer: 0, exp: "Cum narrativo con reggente al passato + contemporaneità: congiuntivo imperfetto." },
+    { q: "Quale tempo del congiuntivo si usa nel cum narrativo con reggente al passato per anteriorità?", options: ["Congiuntivo piuccheperfetto", "Congiuntivo imperfetto", "Congiuntivo perfetto", "Congiuntivo presente"], answer: 0, exp: "Cum narrativo con reggente al passato + anteriorità: congiuntivo piuccheperfetto." },
+    { q: "Come si traduce 'Cum Caesar advenisset, milites laetabantur'?", options: ["Quando Cesare fu arrivato, i soldati si rallegravano", "Sebbene Cesare fosse arrivato", "Poiché Cesare arrivò", "Mentre Cesare arriva"], answer: 0, exp: "Cum + piuccheperfetto congiuntivo = anteriorità: 'quando Cesare fu arrivato'." },
+    { q: "Come si traduce 'Cum hoc diceret, omnes ridebant'?", options: ["Mentre diceva questo, tutti ridevano", "Poiché aveva detto questo", "Sebbene dicesse questo", "Prima che dicesse questo"], answer: 0, exp: "Cum + imperfetto congiuntivo = contemporaneità: 'mentre diceva'." },
+    { q: "Quale sfumatura aggiunge il cum narrativo rispetto al semplice 'quando'?", options: ["Aggiunge una causa o un'opposizione implicita", "Indica solo il tempo", "Indica lo scopo", "Indica la condizione"], answer: 0, exp: "Il cum narrativo ha spesso sfumatura causale ('poiché') o avversativa ('sebbene')." },
+    { q: "Il 'cum inversum' si costruisce con:", options: ["Indicativo nella principale e cum nella temporale", "Congiuntivo in entrambe", "Indicativo in entrambe", "Congiuntivo nella principale"], answer: 0, exp: "Nel cum inversum, l'azione principale è nella proposizione con cum all'indicativo." },
+    { q: "Come si riconosce il cum narrativo dal cum preposizione?", options: ["La preposizione cum è sempre con ablativo; cum congiunzione introduce una proposizione con verbo", "Sono identici", "La preposizione usa il congiuntivo", "Non c'è differenza"], answer: 0, exp: "Preposizione cum + ablativo (complemento); congiunzione cum + proposizione con verbo." },
+    { q: "Quale è la differenza tra cum temporale e cum causale?", options: ["Grammaticalmente identici; la sfumatura dipende dal contesto", "Cum causale usa l'indicativo", "Cum temporale usa il perfetto", "Cum causale non esiste"], answer: 0, exp: "La differenza è semantica (di contesto), non formale: entrambi usano cum + congiuntivo." },
+    { q: "Come si traduce 'Cum hostes fugerent, imperator victoriam nuntivit'?", options: ["Mentre i nemici fuggivano, il generale annunciò la vittoria", "Poiché i nemici erano fuggiti", "Sebbene i nemici fuggissero", "Prima che i nemici fuggissero"], answer: 0, exp: "Cum + congiuntivo imperfetto = contemporaneità con la reggente al passato." },
+    { q: "Il cum concessivo si traduce con:", options: ["'sebbene', 'benché' + congiuntivo", "'quando' + congiuntivo", "'poiché' + congiuntivo", "'mentre' + congiuntivo"], answer: 0, exp: "Cum concessivo = 'sebbene/benché': introduce una concessione." },
+    { q: "Come si traduce 'Cum esset pauper, felix erat'?", options: ["Sebbene fosse povero, era felice", "Poiché era povero, era felice", "Quando era povero, era felice", "Mentre era povero, era felice"], answer: 0, exp: "Cum concessivo (contro l'aspettativa): 'sebbene fosse povero'." },
+    { q: "Con quale tempo del congiuntivo si può avere il cum con reggente al presente?", options: ["Congiuntivo presente o perfetto", "Solo imperfetto", "Solo piuccheperfetto", "Solo presente"], answer: 0, exp: "Con reggente al presente: contemporaneità = congiuntivo presente; anteriorità = congiuntivo perfetto." },
+    { q: "In 'Cum primum', quale modo si usa?", options: ["Indicativo ('non appena')", "Congiuntivo", "Infinito", "Participio"], answer: 0, exp: "Cum primum = 'non appena' + indicativo (non è narrativo)." },
+    { q: "Cosa indica il cum causale?", options: ["La causa dell'azione principale", "Lo scopo", "Il tempo", "La condizione"], answer: 0, exp: "Cum causale introduce la causa: 'poiché', 'dal momento che'." },
+    { q: "Come si traduce 'Cum hoc sciret, tacuit'?", options: ["Poiché sapeva questo, tacque", "Sebbene sapesse questo, tacque", "Quando seppe questo, tacque", "Mentre sapeva questo, tacque"], answer: 0, exp: "Il contesto suggerisce valore causale: 'poiché/sapendo questo, tacque'." },
+    { q: "Quale forma di cum NON usa il congiuntivo?", options: ["Cum temporale con indicativo (cum primum, cum + perfetto ind.)", "Cum narrativo", "Cum causale", "Cum concessivo"], answer: 0, exp: "Cum + indicativo appare in locuzioni come 'cum primum' o in certi usi temporali precisi." },
+    { q: "Come si distingue il cum narrativo dal cum temporale con indicativo?", options: ["Cum narrativo usa congiuntivo; cum temporale può usare l'indicativo in certi contesti", "Sono identici", "Cum narrativo usa indicativo", "Cum temporale usa sempre il congiuntivo"], answer: 0, exp: "Il cum narrativo usa sempre il congiuntivo; il cum temporale preciso (con indicativo) indica un momento specifico." },
+    { q: "Come si traduce 'Cum Romani vincerent, Carthago delebatur'?", options: ["Mentre i Romani vincevano, Cartagine veniva distrutta", "Poiché i Romani avevano vinto", "Sebbene i Romani vincessero", "Prima che i Romani vincessero"], answer: 0, exp: "Cum + congiuntivo imperfetto = contemporaneità: 'mentre vincevano'." },
+  ],
+  ablassoluto: [
+    { q: "Cos'è l'ablativo assoluto?", options: ["Un costrutto con nome/pronome + participio all'ablativo, senza legame sintattico diretto con la reggente", "Un complemento di moto da luogo", "Un costrutto infinitivo", "Un participio concordato col soggetto"], answer: 0, exp: "L'ablativo assoluto è un costrutto participiale autonomo: nome/pron. + participio, entrambi all'ablativo." },
+    { q: "Quale participio si usa più frequentemente nell'ablativo assoluto?", options: ["Participio perfetto passivo", "Participio presente attivo", "Participio futuro attivo", "Gerundivo"], answer: 0, exp: "Il participio perfetto passivo è il più comune nell'ablativo assoluto (es. urbe capta)." },
+    { q: "Come si traduce 'urbe capta'?", options: ["Essendo stata conquistata la città / dopo la conquista della città", "La città da conquistare", "La città che conquista", "Conquista della città"], answer: 0, exp: "Ablativo assoluto con participio perfetto = anteriorità: 'dopo che la città fu conquistata'." },
+    { q: "Come si traduce 'Caesare duce'?", options: ["Sotto la guida di Cesare / con Cesare come comandante", "Cesare comanda", "Guidato da Cesare", "Affinché Cesare guidi"], answer: 0, exp: "Ablativo assoluto senza participio (nome + nome predicativo): 'con Cesare come guida'." },
+    { q: "L'ablativo assoluto con participio presente indica:", options: ["Contemporaneità rispetto alla reggente", "Anteriorità", "Posteriorità", "Condizione"], answer: 0, exp: "Participio presente nell'abl. ass. = contemporaneità ('mentre accadeva')." },
+    { q: "L'ablativo assoluto con participio perfetto indica:", options: ["Anteriorità rispetto alla reggente", "Contemporaneità", "Posteriorità", "Causa futura"], answer: 0, exp: "Participio perfetto nell'abl. ass. = anteriorità ('dopo che / una volta che')." },
+    { q: "Quando si usa l'ablativo assoluto senza participio?", options: ["Con il verbo 'sum' (che non ha participio presente)", "Con tutti i verbi", "Solo con verbi intransitivi", "Mai, serve sempre il participio"], answer: 0, exp: "Poiché sum non ha participio presente, si forma l'abl. ass. con solo nome + nome/aggettivo." },
+    { q: "Come si traduce 'Romulo regnante'?", options: ["Mentre Romolo regnava / sotto il regno di Romolo", "Essendo stato Romolo re", "Dopo che Romolo regnò", "Romolo avendo regnato"], answer: 0, exp: "Abl. ass. con participio presente (regnante) = contemporaneità: 'mentre Romolo regnava'." },
+    { q: "Quale elemento NON può fare parte dell'ablativo assoluto?", options: ["Il soggetto della reggente", "Un sostantivo generico", "Un pronome", "Un participio"], answer: 0, exp: "Il soggetto dell'ablativo assoluto non può coincidere con quello della proposizione reggente." },
+    { q: "Come si traduce 'his rebus cognitis, Caesar discessit'?", options: ["Apprese queste cose, Cesare partì", "Cesare partì per apprendere queste cose", "Cesare partì sebbene avesse appreso queste cose", "Cesare partì mentre apprende queste cose"], answer: 0, exp: "His rebus cognitis = ablativo assoluto (participio perfetto passivo) = anteriorità." },
+    { q: "Quali sfumature può avere l'ablativo assoluto nella traduzione?", options: ["Temporale, causale, concessiva, condizionale", "Solo temporale", "Solo causale", "Solo condizionale"], answer: 0, exp: "L'ablativo assoluto può tradursi con una temporale, causale, concessiva o condizionale a seconda del contesto." },
+    { q: "Come si traduce 'pace facta'?", options: ["Fatta la pace / dopo che fu fatta la pace", "Fare la pace", "La pace da fare", "Affinché si faccia la pace"], answer: 0, exp: "Abl. ass. con participio perfetto passivo: 'fatta la pace' (anteriorità)." },
+    { q: "In quale caso è l'ablativo assoluto?", options: ["Ablativo", "Nominativo", "Accusativo", "Dativo"], answer: 0, exp: "Ablativo assoluto: nome e participio sono entrambi all'ablativo." },
+    { q: "Come si traduce 'Sole oriente, iter inceperunt'?", options: ["Al sorgere del sole, iniziarono il viaggio", "Dopo che il sole fu sorto, iniziarono il viaggio", "Affinché il sole sorga, iniziarono il viaggio", "Sebbene il sole sorgesse, iniziarono il viaggio"], answer: 0, exp: "Sole oriente = abl. ass. con participio presente: contemporaneità ('al sorgere del sole')." },
+    { q: "Come si distingue l'ablativo assoluto dal participio congiunto?", options: ["Abl. ass.: soggetto diverso dalla reggente, all'ablativo; part. congiunto: concordato col soggetto/oggetto della reggente", "Sono identici", "Part. congiunto è all'ablativo", "Abl. ass. è al nominativo"], answer: 0, exp: "Il participio congiunto concorda col soggetto/oggetto della reggente; l'abl. ass. ha un suo soggetto all'ablativo." },
+    { q: "Come si traduce 'omni spe deposita, fugerunt'?", options: ["Abbandonata ogni speranza, fuggirono", "Con tutta la speranza, fuggirono", "Affinché abbandonassero la speranza, fuggirono", "Mentre abbandonavano la speranza, fuggirono"], answer: 0, exp: "Omni spe deposita = abl. ass. con part. perfetto: anteriorità ('avendo abbandonato ogni speranza')." },
+    { q: "L'ablativo assoluto può avere un soggetto che è un pronome?", options: ["Sì, ma raramente (me invito, te duce…)", "No, mai", "Solo con participio presente", "Solo con participio perfetto"], answer: 0, exp: "Me invito, te duce ecc. sono ablativo assoluto con pronome personale." },
+    { q: "Come si traduce 'me invito'?", options: ["Contro la mia volontà / senza il mio consenso", "Con la mia volontà", "Mentre voglio", "Affinché io voglia"], answer: 0, exp: "Me invito (ablativo assoluto) = 'contro la mia volontà' (invitus = non volente)." },
+    { q: "L'ablativo assoluto con sfumatura causale si traduce con:", options: ["'poiché', 'dal momento che', 'dato che'", "'mentre'", "'sebbene'", "'se'"], answer: 0, exp: "Con sfumatura causale: 'poiché/dal momento che la città era stata conquistata…'" },
+    { q: "Cosa rende l'ablativo assoluto 'assoluto' (absolutus)?", options: ["È 'sciolto' (senza legame diretto) dalla struttura della proposizione principale", "È al caso ablativo", "Non ha participio", "Ha sempre valore causale"], answer: 0, exp: "Absolutus = 'sciolto': il costrutto è sintatticamente indipendente dalla reggente." },
+  ],
+  perifrastica: [
+    { q: "Come si forma la perifrastica attiva?", options: ["Participio futuro attivo (–urus, –a, –um) + forme di esse", "Gerundivo + esse", "Participio perfetto + esse", "Infinito + esse"], answer: 0, exp: "Perifrastica attiva: participio futuro attivo (amaturus) + sum/es/est… (esse)." },
+    { q: "Cosa esprime la perifrastica attiva?", options: ["Intenzione, imminenza o necessità di compiere un'azione (attiva)", "Un'azione già compiuta", "Un'azione che deve essere subita", "Un'azione contemporanea"], answer: 0, exp: "Perifrastica attiva = 'stare per fare', 'avere intenzione di fare', 'essere sul punto di fare'." },
+    { q: "Come si forma la perifrastica passiva?", options: ["Gerundivo (–andus/–endus, –a, –um) + forme di esse", "Participio futuro attivo + esse", "Participio perfetto + esse", "Infinito passivo + esse"], answer: 0, exp: "Perifrastica passiva: gerundivo (amandus) + sum/es/est… (esse)." },
+    { q: "Cosa esprime la perifrastica passiva?", options: ["Necessità o obbligo che qualcosa sia fatto (passivo)", "Intenzione attiva", "Un'azione già compiuta passivamente", "Una possibilità passiva"], answer: 0, exp: "Perifrastica passiva = 'deve essere fatto', 'bisogna fare'." },
+    { q: "Come si traduce 'Carthago delenda est'?", options: ["Cartagine deve essere distrutta", "Cartagine sarà distrutta", "Cartagine è distrutta", "Cartagine stava per essere distrutta"], answer: 0, exp: "Delenda est = perifrastica passiva: 'deve essere distrutta' (necessità)." },
+    { q: "Come si traduce 'Scripturus sum'?", options: ["Sto per scrivere / sono sul punto di scrivere", "Devo scrivere", "Scrivo", "Ho scritto"], answer: 0, exp: "Scripturus sum = perifrastica attiva: 'sto per scrivere'." },
+    { q: "Come si esprime il complemento d'agente nella perifrastica passiva?", options: ["Dativo (dativo d'agente)", "a/ab + ablativo", "Accusativo", "Genitivo"], answer: 0, exp: "Nella perifrastica passiva, l'agente si esprime col dativo (dativo d'agente)." },
+    { q: "Come si traduce 'Mihi laborandum est'?", options: ["Devo lavorare (lett.: bisogna lavorare a me)", "Voglio lavorare", "Ho lavorato", "Sto per lavorare"], answer: 0, exp: "Perifrastica passiva impersonale + dativo d'agente: 'devo lavorare'." },
+    { q: "Come si concorda il gerundivo nella perifrastica passiva?", options: ["In genere, numero e caso con il soggetto della frase", "Non si concorda mai", "Solo in numero", "Solo in genere"], answer: 0, exp: "Il gerundivo concorda col soggetto: liber legendus est (masc. sing.); leges legendae sunt (femm. plur.)." },
+    { q: "Come si traduce 'Legiones mittendae erant'?", options: ["Le legioni dovevano essere inviate", "Le legioni saranno inviate", "Le legioni stavano per essere inviate", "Le legioni erano state inviate"], answer: 0, exp: "Mittendae erant = perifrastica passiva all'imperfetto: 'dovevano essere inviate'." },
+    { q: "Come si forma la perifrastica attiva all'imperfetto?", options: ["Participio futuro attivo + eram/eras/erat…", "Participio futuro attivo + ero/eris", "Gerundivo + eram", "Participio perfetto + eram"], answer: 0, exp: "Perifrastica attiva all'imperfetto: amaturus eram = 'stavo per amare'." },
+    { q: "Come si forma la perifrastica passiva al futuro?", options: ["Gerundivo + ero/eris/erit…", "Gerundivo + eram", "Gerundivo + sum", "Participio futuro + ero"], answer: 0, exp: "Perifrastica passiva al futuro: amandus ero = 'dovrò essere amato'." },
+    { q: "Quale differenza c'è tra perifrastica attiva e participio futuro usato attributivamente?", options: ["Perifrastica attiva = predicato verbale; participio futuro attributivo = aggettivo attributo", "Sono identici", "Il participio attributivo usa esse", "Non c'è differenza"], answer: 0, exp: "Perifrastica attiva: scripturus est = 'sta per scrivere' (predicato); scriptor venturus = 'lo scrittore che sta per venire' (attributo)." },
+    { q: "Come si traduce 'Tibi scribendum est'?", options: ["Devi scrivere (lett.: bisogna scrivere a te)", "Sei solito scrivere", "Stai per scrivere", "Scrivi sempre"], answer: 0, exp: "Perifrastica passiva impersonale (scribendum est) + dativo d'agente (tibi)." },
+    { q: "Il dativo d'agente nella perifrastica passiva corrisponde in italiano a:", options: ["Il soggetto logico che compie l'azione ('io devo', 'tu devi'…)", "Il complemento oggetto", "Il complemento di termine", "Il complemento d'agente"], answer: 0, exp: "Il dativo d'agente indica chi deve compiere l'azione: diventa il soggetto italiano ('io devo')." },
+    { q: "Come si traduce 'Consuli parendum est civibus'?", options: ["I cittadini devono obbedire al console", "Il console deve essere obbedito dai cittadini", "Il console obbedisce ai cittadini", "I cittadini obbediranno al console"], answer: 0, exp: "Parendum est = perifrastica passiva (verbo intransitivo, impersonale); civibus = dativo d'agente; consuli = dativo retto da parere." },
+    { q: "Come si traduce 'Futuri erant'?", options: ["Stavano per essere / erano sul punto di essere", "Erano stati", "Saranno stati", "Dovevano essere"], answer: 0, exp: "Futuri erant = perifrastica attiva di sum all'imperfetto: 'stavano per essere'." },
+    { q: "La perifrastica passiva di un verbo intransitivo è sempre:", options: ["Impersonale (al neutro singolare)", "Personale", "Al plurale", "Al femminile"], answer: 0, exp: "I verbi intransitivi formano la perifrastica passiva impersonale: eundum est (bisogna andare)." },
+    { q: "Come si forma la perifrastica passiva di 'eo, is, ire'?", options: ["Eundum est (impersonale)", "Iturum esse", "Iens + est", "Itum iri"], answer: 0, exp: "Eo è intransitivo: perifrastica passiva impersonale eundum est = 'bisogna andare'." },
+    { q: "Qual è la differenza semantica tra perifrastica attiva e passiva?", options: ["Attiva: soggetto sta per/intende fare; Passiva: soggetto deve essere fatto/subire", "Attiva: necessità; Passiva: intenzione", "Sono sinonimi", "Attiva usa il gerundivo"], answer: 0, exp: "Perifrastica attiva = intenzione/imminenza (chi fa); perifrastica passiva = necessità/obbligo (chi subisce)." },
+  ],
+};
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function getQuizKey(sectionId, subId) {
+  if (subId) return subId;
+  return sectionId;
+}
+
+function LatinoQuiz() {
+  const [screen, setScreen] = useState("home"); // home | quiz
+  const [currentSection, setCurrentSection] = useState(null);
+  const [currentSub, setCurrentSub] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [currentQ, setCurrentQ] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [finished, setFinished] = useState(false);
+
+  function startQuiz(sectionId, subId = null) {
+    const key = getQuizKey(sectionId, subId);
+    const qs = shuffle(ALL_QUIZZES[key] || []).slice(0, 20).map((q) => {
+      const indices = [0, 1, 2, 3];
+      const shuffled = shuffle(indices);
+      const newOptions = shuffled.map((i) => q.options[i]);
+      const newAnswer = shuffled.indexOf(q.answer);
+      return { ...q, options: newOptions, answer: newAnswer };
+    });
+    setQuestions(qs);
+    setCurrentQ(0);
+    setSelected(null);
+    setShowAnswer(false);
+    setScore(0);
+    setAnswers([]);
+    setFinished(false);
+    const sec = SECTIONS.find((s) => s.id === sectionId);
+    setCurrentSection(sec);
+    setCurrentSub(subId);
+    setScreen("quiz");
+  }
+
+  function handleSelect(idx) {
+    if (showAnswer) return;
+    setSelected(idx);
+    setShowAnswer(true);
+    const correct = idx === questions[currentQ].answer;
+    if (correct) setScore((s) => s + 1);
+    setAnswers((prev) => [...prev, { selected: idx, correct }]);
+  }
+
+  function goNext() {
+    if (currentQ < questions.length - 1) {
+      setCurrentQ((q) => q + 1);
+      setSelected(null);
+      setShowAnswer(false);
+    } else {
+      setFinished(true);
+    }
+  }
+
+  function goPrev() {
+    if (currentQ > 0) {
+      setCurrentQ((q) => q - 1);
+      const prev = answers[currentQ - 1];
+      setSelected(prev ? prev.selected : null);
+      setShowAnswer(prev !== undefined);
+    }
+  }
+
+  function getLabel() {
+    if (currentSub) {
+      const sec = SECTIONS.find((s) => s.id === currentSection?.id);
+      const sub = sec?.sub?.find((s) => s.id === currentSub);
+      return `${sec?.label} › ${sub?.label}`;
+    }
+    return currentSection?.label || "";
+  }
+
+  if (screen === "home") {
+    return (
+      <div style={{
+        minHeight: "100vh",
+        background: "linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%)",
+        fontFamily: "'Georgia', 'Times New Roman', serif",
+        color: "#e8d5b7",
+        padding: "0",
+      }}>
+        {/* Header */}
+        <div style={{
+          textAlign: "center",
+          padding: "48px 24px 32px",
+          borderBottom: "1px solid rgba(212,175,55,0.3)",
+          background: "rgba(0,0,0,0.2)",
+        }}>
+          <div style={{ fontSize: "48px", marginBottom: "8px", letterSpacing: "12px", color: "#d4af37" }}>
+            LATINUM
+          </div>
+          <h1 style={{
+            fontSize: "clamp(28px, 5vw, 42px)",
+            fontWeight: "bold",
+            margin: "0 0 12px",
+            background: "linear-gradient(to right, #d4af37, #f5e6c8, #d4af37)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            letterSpacing: "4px",
+          }}>
+            QUIZ DI LATINO
+          </h1>
+          <p style={{ color: "#c9a96e", fontSize: "16px", margin: 0, letterSpacing: "2px" }}>
+            III Liceo delle Scienze Umane · 20 domande per sezione
+          </p>
+        </div>
+
+        {/* Sections */}
+        <div style={{ maxWidth: "900px", margin: "0 auto", padding: "32px 20px 60px" }}>
+          {SECTIONS.map((sec) => (
+            <div key={sec.id} style={{ marginBottom: "20px" }}>
+              {!sec.sub ? (
+                <button
+                  onClick={() => startQuiz(sec.id)}
+                  style={{
+                    width: "100%",
+                    background: "rgba(212,175,55,0.08)",
+                    border: "1px solid rgba(212,175,55,0.35)",
+                    borderRadius: "12px",
+                    padding: "20px 28px",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "20px",
+                    transition: "all 0.25s",
+                    color: "#e8d5b7",
+                    textAlign: "left",
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.background = "rgba(212,175,55,0.18)";
+                    e.currentTarget.style.borderColor = "rgba(212,175,55,0.7)";
+                    e.currentTarget.style.transform = "translateX(6px)";
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.background = "rgba(212,175,55,0.08)";
+                    e.currentTarget.style.borderColor = "rgba(212,175,55,0.35)";
+                    e.currentTarget.style.transform = "translateX(0)";
+                  }}
+                >
+                  <span style={{ fontSize: "28px", minWidth: "40px", textAlign: "center", color: "#d4af37" }}>{sec.icon}</span>
+                  <span style={{ fontSize: "19px", fontWeight: "bold", letterSpacing: "1px" }}>{sec.label}</span>
+                  <span style={{ marginLeft: "auto", color: "#d4af37", fontSize: "20px" }}>→</span>
+                </button>
+              ) : (
+                <div style={{
+                  background: "rgba(212,175,55,0.05)",
+                  border: "1px solid rgba(212,175,55,0.25)",
+                  borderRadius: "14px",
+                  overflow: "hidden",
+                }}>
+                  <div style={{
+                    padding: "18px 28px",
+                    borderBottom: "1px solid rgba(212,175,55,0.2)",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "16px",
+                  }}>
+                    <span style={{ fontSize: "26px", color: "#d4af37" }}>{sec.icon}</span>
+                    <span style={{ fontSize: "19px", fontWeight: "bold", color: "#f0e0b0", letterSpacing: "1px" }}>{sec.label}</span>
+                  </div>
+                  <div style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                    {sec.sub.map((sub) => (
+                      <button
+                        key={sub.id}
+                        onClick={() => startQuiz(sec.id, sub.id)}
+                        style={{
+                          background: "rgba(212,175,55,0.1)",
+                          border: "1px solid rgba(212,175,55,0.3)",
+                          borderRadius: "8px",
+                          padding: "10px 18px",
+                          cursor: "pointer",
+                          color: "#e8d5b7",
+                          fontSize: "14px",
+                          fontFamily: "inherit",
+                          transition: "all 0.2s",
+                          letterSpacing: "0.5px",
+                        }}
+                        onMouseEnter={e => {
+                          e.currentTarget.style.background = "rgba(212,175,55,0.25)";
+                          e.currentTarget.style.color = "#fff";
+                        }}
+                        onMouseLeave={e => {
+                          e.currentTarget.style.background = "rgba(212,175,55,0.1)";
+                          e.currentTarget.style.color = "#e8d5b7";
+                        }}
+                      >
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz screen
+  if (finished) {
+    const pct = Math.round((score / questions.length) * 100);
+    const grade = pct >= 90 ? "Ottimo!" : pct >= 70 ? "Buono!" : pct >= 50 ? "Sufficiente" : "Da rivedere";
+    const gradeColor = pct >= 90 ? "#4caf50" : pct >= 70 ? "#8bc34a" : pct >= 50 ? "#ff9800" : "#f44336";
+    return (
+      <div style={{
+        minHeight: "100vh",
+        background: "linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%)",
+        fontFamily: "'Georgia', serif",
+        color: "#e8d5b7",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "40px 20px",
+      }}>
+        <div style={{
+          background: "rgba(255,255,255,0.05)",
+          border: "1px solid rgba(212,175,55,0.4)",
+          borderRadius: "20px",
+          padding: "48px 40px",
+          maxWidth: "500px",
+          width: "100%",
+          textAlign: "center",
+        }}>
+          <div style={{ fontSize: "64px", marginBottom: "16px" }}>🏛️</div>
+          <h2 style={{ fontSize: "28px", color: "#d4af37", marginBottom: "8px", letterSpacing: "2px" }}>Quiz Completato!</h2>
+          <p style={{ color: "#c9a96e", marginBottom: "32px", fontSize: "15px" }}>{getLabel()}</p>
+          <div style={{
+            fontSize: "72px",
+            fontWeight: "bold",
+            color: gradeColor,
+            marginBottom: "8px",
+          }}>
+            {score}/{questions.length}
+          </div>
+          <div style={{ fontSize: "20px", color: gradeColor, marginBottom: "32px", fontWeight: "bold" }}>
+            {grade} · {pct}%
+          </div>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+            <button
+              onClick={() => startQuiz(currentSection.id, currentSub)}
+              style={{
+                background: "rgba(212,175,55,0.2)",
+                border: "1px solid #d4af37",
+                borderRadius: "10px",
+                padding: "12px 24px",
+                color: "#d4af37",
+                cursor: "pointer",
+                fontSize: "15px",
+                fontFamily: "inherit",
+              }}
+            >
+              Riprova
+            </button>
+            <button
+              onClick={() => setScreen("home")}
+              style={{
+                background: "rgba(212,175,55,0.08)",
+                border: "1px solid rgba(212,175,55,0.35)",
+                borderRadius: "10px",
+                padding: "12px 24px",
+                color: "#e8d5b7",
+                cursor: "pointer",
+                fontSize: "15px",
+                fontFamily: "inherit",
+              }}
+            >
+              Torna al menu
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const q = questions[currentQ];
+  if (!q) return null;
+  const prevAnswer = answers[currentQ];
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%)",
+      fontFamily: "'Georgia', serif",
+      color: "#e8d5b7",
+      display: "flex",
+      flexDirection: "column",
+    }}>
+      {/* Top bar */}
+      <div style={{
+        padding: "16px 24px",
+        borderBottom: "1px solid rgba(212,175,55,0.2)",
+        display: "flex",
+        alignItems: "center",
+        gap: "16px",
+        background: "rgba(0,0,0,0.25)",
+      }}>
+        <button
+          onClick={() => setScreen("home")}
+          style={{
+            background: "none",
+            border: "1px solid rgba(212,175,55,0.3)",
+            borderRadius: "8px",
+            padding: "6px 14px",
+            color: "#c9a96e",
+            cursor: "pointer",
+            fontSize: "14px",
+            fontFamily: "inherit",
+          }}
+        >
+          ← Menu
+        </button>
+        <div style={{ flex: 1, textAlign: "center" }}>
+          <span style={{ color: "#d4af37", fontSize: "13px", letterSpacing: "1px" }}>{getLabel()}</span>
+        </div>
+        <div style={{ color: "#c9a96e", fontSize: "14px", minWidth: "60px", textAlign: "right" }}>
+          {score} ✓
+        </div>
+      </div>
+
+      {/* Progress */}
+      <div style={{ padding: "12px 24px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+          <span style={{ fontSize: "13px", color: "#c9a96e" }}>Domanda {currentQ + 1} di {questions.length}</span>
+          <span style={{ fontSize: "13px", color: "#c9a96e" }}>{Math.round(((currentQ) / questions.length) * 100)}%</span>
+        </div>
+        <div style={{ height: "6px", background: "rgba(255,255,255,0.1)", borderRadius: "3px", overflow: "hidden" }}>
+          <div style={{
+            height: "100%",
+            width: `${((currentQ) / questions.length) * 100}%`,
+            background: "linear-gradient(to right, #d4af37, #f5e6c8)",
+            borderRadius: "3px",
+            transition: "width 0.3s",
+          }} />
+        </div>
+      </div>
+
+      {/* Question */}
+      <div style={{ flex: 1, padding: "28px 24px", maxWidth: "720px", margin: "0 auto", width: "100%" }}>
+        <div style={{
+          background: "rgba(212,175,55,0.07)",
+          border: "1px solid rgba(212,175,55,0.25)",
+          borderRadius: "16px",
+          padding: "28px 28px 24px",
+          marginBottom: "24px",
+        }}>
+          <p style={{
+            fontSize: "clamp(16px, 2.5vw, 20px)",
+            lineHeight: "1.6",
+            margin: 0,
+            fontWeight: "500",
+          }}>
+            {q.q}
+          </p>
+        </div>
+
+        {/* Options */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "28px" }}>
+          {q.options.map((opt, idx) => {
+            let bg = "rgba(255,255,255,0.04)";
+            let border = "1px solid rgba(255,255,255,0.12)";
+            let color = "#e8d5b7";
+            let cursor = "pointer";
+
+            if (showAnswer) {
+              cursor = "default";
+              if (idx === q.answer) {
+                bg = "rgba(76,175,80,0.18)";
+                border = "1px solid #4caf50";
+                color = "#a5d6a7";
+              } else if (idx === selected && idx !== q.answer) {
+                bg = "rgba(244,67,54,0.18)";
+                border = "1px solid #f44336";
+                color = "#ef9a9a";
+              }
+            }
+
+            return (
+              <button
+                key={idx}
+                onClick={() => handleSelect(idx)}
+                style={{
+                  background: bg,
+                  border,
+                  borderRadius: "10px",
+                  padding: "16px 20px",
+                  cursor,
+                  color,
+                  textAlign: "left",
+                  fontSize: "15px",
+                  fontFamily: "inherit",
+                  lineHeight: "1.5",
+                  transition: "all 0.2s",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "14px",
+                }}
+                onMouseEnter={e => {
+                  if (!showAnswer) {
+                    e.currentTarget.style.background = "rgba(212,175,55,0.12)";
+                    e.currentTarget.style.borderColor = "rgba(212,175,55,0.5)";
+                  }
+                }}
+                onMouseLeave={e => {
+                  if (!showAnswer) {
+                    e.currentTarget.style.background = "rgba(255,255,255,0.04)";
+                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)";
+                  }
+                }}
+              >
+                <span style={{
+                  minWidth: "28px",
+                  height: "28px",
+                  borderRadius: "50%",
+                  background: showAnswer
+                    ? (idx === q.answer ? "#4caf50" : idx === selected ? "#f44336" : "rgba(255,255,255,0.1)")
+                    : "rgba(212,175,55,0.15)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "13px",
+                  color: showAnswer && (idx === q.answer || idx === selected) ? "#fff" : "#d4af37",
+                  fontWeight: "bold",
+                  flexShrink: 0,
+                }}>
+                  {showAnswer && idx === q.answer ? "✓" : showAnswer && idx === selected ? "✗" : ["A", "B", "C", "D"][idx]}
+                </span>
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Explanation */}
+        {showAnswer && (
+          <div style={{
+            background: "rgba(212,175,55,0.07)",
+            border: "1px solid rgba(212,175,55,0.3)",
+            borderRadius: "10px",
+            padding: "16px 20px",
+            marginBottom: "24px",
+            fontSize: "14px",
+            lineHeight: "1.7",
+            color: "#d4b896",
+          }}>
+            <span style={{ color: "#d4af37", fontWeight: "bold", marginRight: "8px" }}>💡 Spiegazione:</span>
+            {q.exp}
+          </div>
+        )}
+
+        {/* Navigation */}
+        <div style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}>
+          <button
+            onClick={goPrev}
+            disabled={currentQ === 0}
+            style={{
+              background: currentQ === 0 ? "rgba(255,255,255,0.03)" : "rgba(212,175,55,0.1)",
+              border: `1px solid ${currentQ === 0 ? "rgba(255,255,255,0.1)" : "rgba(212,175,55,0.35)"}`,
+              borderRadius: "10px",
+              padding: "12px 24px",
+              color: currentQ === 0 ? "rgba(255,255,255,0.2)" : "#d4af37",
+              cursor: currentQ === 0 ? "not-allowed" : "pointer",
+              fontSize: "15px",
+              fontFamily: "inherit",
+            }}
+          >
+            ← Indietro
+          </button>
+
+          {showAnswer && (
+            <button
+              onClick={goNext}
+              style={{
+                background: "linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.15))",
+                border: "1px solid #d4af37",
+                borderRadius: "10px",
+                padding: "12px 32px",
+                color: "#f5e6c8",
+                cursor: "pointer",
+                fontSize: "15px",
+                fontFamily: "inherit",
+                fontWeight: "bold",
+                letterSpacing: "1px",
+              }}
+            >
+              {currentQ < questions.length - 1 ? "Avanti →" : "Risultati 🏛️"}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(LatinoQuiz));
+  </script>
+</body>
+</html>
